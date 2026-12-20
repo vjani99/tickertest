@@ -1626,6 +1626,7 @@ slab.addEventListener('dragstart',e=>e.preventDefault());
 /* ============ results ============ */
 let RES=null;
 function results(R,trades,fresh){
+ if(!R.news)R.news=newsFor(R);
  const A=analyse(R,trades),g=grade(A),ttl=titleFor(A),sc=R.sc,V0=R.V0,mo=v=>money(v,R.m),B=R.benchName;
  show('results');$('#rScroll').scrollTop=0;
  $('#rKick').textContent=(R.mode==='daily'?'No. '+R.no:'Practice')+' · Revealed';
