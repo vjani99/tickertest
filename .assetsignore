@@ -1,5 +1,6 @@
 wrangler.jsonc
 README.md
+THIRD_PARTY_NOTICES.md
 counter-schema.sql
 .assetsignore
 .git

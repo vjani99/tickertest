@@ -1,6 +1,6 @@
 {
- "name": "Ticker Test",
- "short_name": "Ticker Test",
+ "name": "Ticker Times",
+ "short_name": "Ticker Times",
  "description": "A daily stock-market game. A real company's chart plays out in 40 seconds with its name hidden, and real news breaks as it goes. Hold to own it, let go to sell, and see if you beat just holding on.",
  "id": "/",
  "start_url": "/",

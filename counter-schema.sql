@@ -1,4 +1,4 @@
--- Ticker Test: anonymous player counter.
+-- Ticker Times: anonymous player counter.
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Stores a random device ID, what happened and where the visit came from. No names, emails or IP addresses.
 

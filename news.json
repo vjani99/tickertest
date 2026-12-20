@@ -1,5 +1,5 @@
 {
- "about": "Ticker Test news dataset. Real, dated events written in our own words, each with the page it came from. Moves run from the close before the news to N trading days later, from the game's split- and dividend-adjusted prices. Market-wide items are priced with SPY.",
+ "about": "Ticker Times news dataset. Real, dated events written in our own words, each with the page it came from. Moves run from the close before the news to N trading days later, from the game's split- and dividend-adjusted prices. Market-wide items are priced with SPY.",
  "count": 95,
  "events": [
   {
