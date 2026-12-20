@@ -1359,6 +1359,7 @@ function startRound(R){
  G={R,vals:new Float64Array(R.n).fill(R.V0),inM:new Uint8Array(R.n),trades:[],pos:false,started:false,done:false,cur:R.k0,lastK:R.k0,fees:0,
    y:null,flags:{},noteAt:0,noteQ:null,peak:R.P[R.k0],dip:0,rate:(R.n-1-R.k0)/PLAY_SECONDS,entryK:-1,plSign:0,real:false,ni:0,slowT:0};
  R.news=newsFor(R);
+ clearTimeout(noteT);{const ne=$('#note');ne.classList.remove('on','news','bad','good');$('#noteK').textContent='';$('#noteT').textContent=''}
  const A0=analyse(R,[]);G.best5=new Map(A0.best.slice(0,5).map(o=>[o.k,o.r]));G.worst5=new Map(A0.worst.slice(0,5).map(o=>[o.k,o.r]));
  $('#pKicker').textContent=(R.mode==='daily'?'Daily · No. '+R.no:'Practice · Round '+R.no)+' · '+R.M.short;
  $('#pName').textContent='Mystery company';
@@ -1636,6 +1637,7 @@ function results(R,trades,fresh){
  $('#rvStory').textContent=sc.s||`${R.name} from ${fmtMonT(R.T[0])} to ${fmtMonT(R.T[R.n-1])}. Over the part you played it returned ${fmtP(A.hold-1,0)}, while the ${B} returned ${fmtP(A.spy-1,0)}. At its worst it sat ${fmtP(A.mdd,0)} below its high.`;
  // certificate: front
  certReset();
+ ['#cYou','#cHold','#cSpy'].forEach(q=>$(q).textContent='');['#cYouD','#cHoldD','#cSpyD'].forEach(q=>$(q).textContent='');
  const noTxt=R.mode==='daily'?'No. '+R.no:'Practice',y0=fmtMonT(R.T[0]).slice(-4),y1=fmtMonT(R.T[R.n-1]).slice(-4);
  ['#slabNo','#slabNo2'].forEach(q=>$(q).textContent=noTxt);
  ['#slabGr','#slabGr2'].forEach(q=>$(q).textContent=g);['#slabMkt','#slabMkt2'].forEach(q=>$(q).textContent=R.M.short);
@@ -1683,7 +1685,7 @@ function results(R,trades,fresh){
  $('#nlist').innerHTML=calls.length?`<div class="nsum">${nJ?`<b>${nGood} of ${nJ}</b> ${nJ===1?'call':'calls'} went your way`:'None of the news moved the price much.'}</div>`+calls.map(c=>{const e=c.o.e,tag=e.t==='*'?'Market':e.tone==='bad'?'Bad news':e.tone==='good'?'Good news':'Mixed news';
   return `<div class="nrow"><div class="nmeta"><span>${fmtMonT(R.T[c.k])}</span><span class="nt ${e.tone}">${tag}</span></div>`+
    `<div class="nh">${esc(e.h)}</div>`+
-   `<div class="ncall"><span class="act">${ACT[c.act]}</span><span class="mv ${c.r>=0?'up':'dn'}">${c.full?'Month after':'After'} ${fmtP(c.r,0)}</span><span class="vd ${c.flat?'':c.good?'good':'bad'}">${c.flat?'No harm':c.good?'Good call':'Cost you'}</span></div>`+
+   `<div class="ncall"><span class="act">${ACT[c.act]}</span><span class="mv ${c.r>=0?'up':'dn'}">${c.full?'Month after':'After'} ${Math.abs(c.r)<.005?'0%':fmtP(c.r,0)}</span><span class="vd ${c.flat?'':c.good?'good':'bad'}">${c.flat?'No harm':c.good?'Good call':'Cost you'}</span></div>`+
    `<p class="nwhy">${esc(c.why)} <a href="${esc(e.u)}" target="_blank" rel="noopener">Source</a></p></div>`}).join(''):'';
  // key moments
  const ms=A.moments;
