@@ -812,7 +812,9 @@ const MK={
 };
 // Cash earns the 3-month US Treasury bill rate: annual averages (%) from FRED series RIFSGFSM03NA.
 const TBILL={1990:7.50,1991:5.38,1992:3.43,1993:3.00,1994:4.25,1995:5.49,1996:5.01,1997:5.06,1998:4.78,1999:4.64,2000:5.82,2001:3.40,2002:1.61,2003:1.01,2004:1.37,2005:3.15,2006:4.73,2007:4.36,2008:1.37,2009:0.15,2010:0.14,2011:0.05,2012:0.09,2013:0.06,2014:0.03,2015:0.05,2016:0.32,2017:0.93,2018:1.94,2019:2.06,2020:0.35,2021:0.05,2022:2.02,2023:5.07,2024:4.97,2025:4.07};
-const cashRate=(m,t)=>{if(m!=='US')return 0;const y=new Date(t).getUTCFullYear();return (TBILL[y]!=null?TBILL[y]:TBILL[2025])/100};
+// India: 3-month interbank rate, annual averages (%) of OECD series INDIR3TIB01STM (FRED), which starts in late 2011.
+const INR3M={2012:8.40,2013:8.64,2014:8.67,2015:7.68,2016:6.44,2017:6.15,2018:6.56,2019:5.83,2020:3.76,2021:3.38,2022:5.06,2023:6.80,2024:6.75,2025:5.78,2026:5.41};
+const cashRate=(m,t)=>{const y=new Date(t).getUTCFullYear();if(m==='IN')return (INR3M[y]||0)/100;if(m!=='US')return 0;return (TBILL[y]!=null?TBILL[y]:TBILL[2025])/100};
 // industries, for decoys in "Who was it?": the other three names come from the same kind of business
 const SECT={AAPL:'tech',GOOG:'tech',FB:'tech',AMD:'tech',BABA:'tech',AMZN:'shop',WMT:'shop',SHLD:'shop',BBY:'shop',UAA:'shop',SBUX:'shop',BAC:'bank',JPM:'bank',MA:'bank',XOM:'energy',RRC:'energy',GE:'industry',GM:'industry',T:'telecom',PFE:'pharma',SPY:'index',
  TCS:'in_it',INFY:'in_it',WIPRO:'in_it',HDFCBANK:'in_bank',ICICIBANK:'in_bank',SBIN:'in_bank',KOTAKBANK:'in_bank',YESBANK:'in_bank',BAJFINANCE:'in_bank',
@@ -1175,6 +1177,7 @@ function titleFor(A){
  if(A.nTr>=30)return 'Too many trades';
  if(A.panic>=2)return 'Sold too soon';
  if(A.inPct<.2)return 'Mostly in cash';
+ if(A.inPct>=.8)return 'Mostly held';
  return 'Second-guessed it';
 }
 /* Ten squares, one per tenth of the round: green when your money did better than just holding over that
@@ -1815,7 +1818,7 @@ function results(R,trades,fresh){
  // certificate: back
  $('#bName').textContent=R.name;
  $('#bPer').textContent=`${R.tick} · ${fmtMonT(R.T[R.k0])} – ${fmtMonT(R.T[R.n-1])} · ${yrsTxt(A.yrs)}`;
- $('#cBody').innerHTML=`This certifies that the bearer traded <b>${esc(R.name)}</b>, turned ${mo(V0)} into <b>${mo(V0*A.you)}</b> and ${A.you>=A.hold?'beat':'trailed'} simply holding.${R.m==='US'?' Prices include dividends. Cash earned the Treasury bill rate.':''}`;
+ $('#cBody').innerHTML=`This certifies that the bearer traded <b>${esc(R.name)}</b>, turned ${mo(V0)} into <b>${mo(V0*A.you)}</b> and ${Math.abs(A.you/A.hold-1)<.0005?'matched':A.you>A.hold?'beat':'trailed'} simply holding. Prices include dividends.${R.m==='US'?' Cash earned the Treasury bill rate.':R.m==='IN'?' Cash earned India\'s 3-month interest rate.':''}`;
  const yc=Math.pow(Math.max(A.you,1e-6),1/A.yrs)-1;
  const st=[
   ['In the market',Math.round(A.inPct*100)+'%','of the trading days',''],
@@ -1852,7 +1855,7 @@ function results(R,trades,fresh){
  $('#wfDek').textContent=`You ${fmtP(A.you-1,0)} (${mo(V0*A.you)}) · Just holding ${fmtP(A.hold-1,0)} (${mo(holdV)}). `+why;
  A.rivals=rivalsBeat(R,A);
  const chF=CH&&R.mode==='daily'&&CH.no===R.no?(CH.rank?`<span class="gchip">Your friend finished <b>#${nf.format(CH.rank)}</b> of 500</span>`:`<span class="gchip">${A.you/A.hold-1>=CH.pct?'Beat':'Behind'} your friend's <b>${fmtP(CH.pct,0)}</b></span>`):'';
- $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span> ${chF}<div class="gwhy">${esc(gradeWhy(A))}</div>`;
+ $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span> ${chF}<div class="gwhy">${esc(gradeWhy(A))}</div><div class="gwhy">${esc(R.m==='IN'?`A monthly SIP of the same ${mo(V0)} would have ended at ${mo(A.dca)}.`:`Investing the same ${mo(V0)} in monthly slices would have ended at ${mo(A.dca)}.`)}</div>`;
  // the news, and your calls
  const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You stayed in',out:'You stayed in cash'};
  $('#newsSec').style.display=calls.length?'':'none';
@@ -1876,8 +1879,8 @@ function results(R,trades,fresh){
   ['Yearly growth',fmtP(A.cagr),`${B}: ${fmtP(A.spyCagr)}`],
   ['Swings a year',Math.round(A.vol*100)+'%',`${B}: ${Math.round(A.svol*100)}%`],
   ['Sold at a profit',A.closed.length?A.win.length+' of '+A.closed.length:'–',A.closed.length?`trades you closed; the last one ${A.runs.length&&A.runs[A.runs.length-1].open?'was still open':'was closed'}`:'no closed trades'],
-  ['Monthly slices',mo(A.dca),`${mo(V0)} spread over the months, vs ${mo(V0*A.hold)} all at once`],
-  ['Cash interest',fmtP(A.cashY),'a year, from Treasury bills'],
+  [R.m==='IN'?'Monthly SIP':'Monthly investing',mo(A.dca),`${mo(V0)} spread over the months, vs ${mo(V0*A.hold)} all at once`],
+  ['Cash interest',fmtP(A.cashY),R.m==='IN'?'a year, India\'s 3-month rate':'a year, from Treasury bills'],
   ['Luck check',Math.round(A.rivals*100)+'%','of 500 random traders on this chart finished behind you']
  ].map(([s,b,e])=>`<div><span>${esc(s)}</span><b>${esc(b)}</b><em>${esc(e)}</em></div>`).join('');
  // lesson of the day, plus the lessons behind your key moments
