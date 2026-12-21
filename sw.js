@@ -1,5 +1,5 @@
 // Ticker Times offline cache. The page and its icons come from this site; fonts are built into the page.
-const CACHE='tickertest-764f176777';
+const CACHE='tickertest-62ff8fc3b7';
 const CORE=['/','/manifest.webmanifest','/favicon.svg','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/icon-maskable-512.png','/og.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tickertest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

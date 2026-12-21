@@ -587,8 +587,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    <div class="lead-top"><span class="live">Today's chart</span><span class="mkt" id="leadMkt">US market</span><span id="leadNo">No. 1</span></div>
    <div class="lead-chart"><canvas id="leadCv"></canvas><div class="lens" aria-hidden="true"><span>?</span></div></div>
    <div class="lead-body">
-    <h2 id="leadH">A real company. A real stretch of history.</h2>
-    <p id="leadP">Real news breaks as it plays. Can you beat simply holding on?</p>
+    <h2 id="leadH">A mystery stock. Real history. One button.</h2>
+    <p id="leadP">Real headlines break as it plays. Beat simply holding on, then name the company.</p>
     <div class="facts" id="leadFacts"></div>
     <div class="lead-done" id="leadDone" style="display:none"></div>
     <button class="btn green" id="playBtn" style="width:100%;height:64px;font-size:16px">Play today's chart</button>
@@ -960,7 +960,7 @@ const save=()=>ls.set('longgame.v2',JSON.stringify(ST));
 const NF={};const nfm=loc=>NF[loc]||(NF[loc]=new Intl.NumberFormat(loc));
 const nf=nfm('en-US');
 const money=(v,m='US')=>{const M=MK[m];return (v<0?MINUS:'')+M.cur+nfm(M.loc).format(Math.round(Math.abs(v)))};
-const fmtP=(r,dp=1)=>{const x=r*100;const a=Math.abs(x);const d=a>=100?0:dp;return (x<0?MINUS:'+')+nf.format(+a.toFixed(d))+'%'};
+const fmtP=(r,dp=1)=>{const x=r*100;const a=Math.abs(x);if(a<.05)return '0%';const d=a>=100?0:(dp===0&&a<1&&a>=.05?1:dp);return (x<0?MINUS:'+')+nf.format(+a.toFixed(d))+'%'};
 const pAbs=r=>nf.format(Math.round(Math.abs(r*100)))+'%';
 const fmtPts=x=>nf.format(Math.round(Math.abs(x*100)));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1087,7 +1087,7 @@ function findMoments(R,A,trades){
   if(b){
    const fall=P[k]/A.pkAt[k]-1;let lo=P[k];for(let j=k+1;j<=at(k+63);j++)lo=Math.min(lo,P[j]);
    if(fall<=-.2&&lo<=P[k]*.8&&P[at(k+126)]<P[k])add(k,'knife',false,1-lo/P[k],'Bought the dip, and it kept dipping',`You bought ${pAbs(fall)} below the high. Within three months it fell another ${pAbs(lo/P[k]-1)}.`);
-   if(k>=63&&P[k]/P[k-63]>=1.25&&P[at(k+63)]<P[k])add(k,'fomo',false,1-P[at(k+63)]/P[k]+.05,'Chased a hot streak',`You bought after a ${pAbs(P[k]/P[k-63]-1)} jump in three months. Three months later it was ${fmtP(P[at(k+63)]/P[k]-1,0)}.`);
+   if(k>R.k0+1&&k>=63&&P[k]/P[k-63]>=1.25&&P[at(k+63)]<P[k])add(k,'fomo',false,1-P[at(k+63)]/P[k]+.05,'Chased a hot streak',`You bought after a ${pAbs(P[k]/P[k-63]-1)} jump in three months. Three months later it was ${fmtP(P[at(k+63)]/P[k]-1,0)}.`);
   }else{
    const fall=P[k]/A.pkAt[k]-1,later=P[at(k+63)]/P[k]-1;
    if(fall<=-.25&&later>=.1)add(k,'behaviour',false,later,'Sold after a big fall',`You sold ${pAbs(fall)} below the high. Three months later the stock was ${pAbs(later)} higher.`);
@@ -1110,9 +1110,9 @@ function findMoments(R,A,trades){
 }
 // graded only on your calls: how your money ended up against simply holding the same stock. B = matched holding.
 function grade(A){const rel=A.you/A.hold;return rel>=1.2?'A+':rel>=1.03?'A':rel>=.97?'B':rel>=.85?'C':rel>=.7?'D':'F'}
-function gradeWhy(A){const rel=A.you/A.hold,g=grade(A),d=Math.abs(rel-1);const p=Math.round(d*100);
- return g==='B'?(A.inPct>=.97?'You held the whole way, which matches holding. Beating it takes better calls.':'You ended level with just holding.'):
-  rel>1?`Your calls left you ${p}% ahead of just holding.`:`Your calls left you ${p}% behind just holding.`}
+function gradeWhy(A){const rel=A.you/A.hold,g=grade(A),p=Math.round(Math.abs(rel-1)*100);
+ return (g==='B'?(A.inPct>=.97?'You held the whole way, so you matched holding exactly.':'You ended level with just holding.'):
+  `You finished ${p}% ${rel>1?'ahead of':'behind'} just holding.`)+' The grade judges your calls, not whether the stock went up.'}
 function titleFor(A){
  const rel=A.you/A.hold;
  if(A.inPct>=.97)return 'Diamond hands';
@@ -1143,7 +1143,7 @@ function rivalsBeat(R,A){
 function pickLesson(R,A){
  const sc=R.sc,have=new Set(ST.lessons),c={benchmark:1},V0=R.V0,ml=new Set(A.moments.map(m=>m.l));
  const lostBest=V0*A.hold*(1-Math.exp(A.cBest));
- if(A.mBest>=2)c.time=3+Math.min(3,lostBest/V0);
+ if(A.mBest>=2&&A.you<A.hold)c.time=3+Math.min(3,lostBest/V0);
  if(A.nTr>=12)c.costs=Math.min(5.5,2+A.nTr/10);
  if(A.panic>=1)c.behaviour=4;
  for(const l of ['winners','losers','knife','fomo'])if(ml.has(l))c[l]=3.6;
@@ -1227,23 +1227,21 @@ function newsFor(R){
   if(keep.every(x=>Math.abs(x.k-o.k)>=(o.co&&x.co?gap:Math.max(gap,10)))){keep.push(o);if(!o.co)mk++}}
  return keep.sort((a,b)=>a.k-b.k);
 }
-/* After the round: what you did around each headline, and what the price did next.
-   A headline breaks at the close the day before its move (k-1), so you can act before the price does. */
+/* After the round: what you did after each headline, and what the price did next.
+   A headline lands on the day its news hit the price, as it did for real investors, so nobody can dodge the gap.
+   Your call is what you did next: judged from that day's close over the following month. */
 function newsCalls(R,A){
  const W=Math.max(3,Math.round((R.n-1-R.k0)/PLAY_SECONDS*1.2)),out=[];
  for(const o of (R.news||[])){
-  const k=o.k,k1=k-1;if(k>R.n-4||k1<=R.k0)continue;
-  const before=!!A.inM[k1],ka=Math.min(R.n-1,k1+W),after=!!A.inM[ka];
-  const kh=Math.min(R.n-1,k1+NEWS_H),r=R.P[kh]/R.P[k1]-1,day=R.P[k]/R.P[k1]-1,full=kh-k1>=NEWS_H;
+  const k=o.k;if(k>R.n-4||k<=R.k0)continue;
+  const before=!!A.inM[k],ka=Math.min(R.n-1,k+W),after=!!A.inM[ka];
+  const kh=Math.min(R.n-1,k+NEWS_H),r=R.P[kh]/R.P[k]-1,day=R.P[k]/R.P[k-1]-1,full=kh-k>=NEWS_H;
   const act=before&&!after?'sold':!before&&after?'bought':before?'held':'out';
   const flat=Math.abs(r)<NEWS_FLAT,good=flat||((act==='sold'||act==='out')?r<=0:r>=0);
-  const tone=o.e.tone,span=full?'month':'few days',dayTxt=Math.abs(day)>=.04?` It ${day>0?'jumped':'fell'} ${pAbs(day)} that day.`:'';
-  let why;
-  if(flat)why=`The price barely moved over the next ${span}.${dayTxt}`;
-  else if(tone==='bad'&&r>0)why=`Bad news, but the price rose ${pAbs(r)} over the next ${span}.${dayTxt}`;
-  else if(tone==='good'&&r<0)why=`Good news, but the price fell ${pAbs(r)} over the next ${span}.${dayTxt}`;
-  else why=`The price ${r>0?'rose':'fell'} ${pAbs(r)} over the next ${span}.${dayTxt}`;
-  out.push({o,k,k1,act,good,flat,mk:!o.co,r,day,why,full});
+  const span=full?'month':'few days',dayTxt=Math.abs(day)>=.03?`It ${day>0?'jumped':'fell'} ${pAbs(day)} the day the news broke, then `:'Then ';
+  const why=flat?`${dayTxt}${dayTxt==='Then '?'it ':''}barely moved over the next ${span}.`:`${dayTxt}${dayTxt==='Then '?'it ':''}${r>0?'rose':'fell'} ${pAbs(r)} over the next ${span}.`;
+  // a call needs a decision: you sold, bought, or chose to keep holding. Already sitting in cash is no call.
+  out.push({o,k,act,good,flat,mk:!o.co,nocall:act==='out',r,day,why,full});
  }
  return out;
 }
@@ -1372,9 +1370,9 @@ function home(){
  $('#leadNo').textContent='No. '+no;
  const sc=dailyScen(no),R=makeRound(sc,'daily',no);
  $('#leadMkt').textContent=R.M.label;$('#leadMkt').dataset.m=R.m;
- const yrs=(R.T[R.n-1]-R.T[0])/YEAR;
+ const yrs=(R.T[R.n-1]-R.T[R.k0])/YEAR;
  const rr_=[];for(let k=1;k<R.n;k++)rr_.push(Math.log(R.P[k]/R.P[k-1]));const m=rr_.reduce((a,b)=>a+b,0)/rr_.length,vol=Math.sqrt(rr_.reduce((a,b)=>a+(b-m)**2,0)/(rr_.length-1)*252);
- $('#leadFacts').innerHTML=[yrsTxt(yrs),nf.format(R.n)+' trading days','Swings: '+(vol>.55?'wild':vol>.38?'big':vol>.25?'moderate':'calm')].map(t=>`<span class="fact">${t}</span>`).join('');
+ $('#leadFacts').innerHTML=[yrsTxt(yrs),nf.format(R.n-1-R.k0)+' trading days','Swings: '+(vol>.55?'wild':vol>.38?'big':vol>.25?'moderate':'calm')].map(t=>`<span class="fact">${t}</span>`).join('');
  const done=dailyDone(no);
  if(done){
   const A=analyse(R,done.trades),g=grade(A);
@@ -1383,7 +1381,7 @@ function home(){
   $('#leadDone').style.display='flex';
   $('#leadDone').innerHTML=`<svg class="stampmini" viewBox="-70 -70 140 140">${rosette(.8)}<text x="0" y="14" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="44" fill="#174F34">${g}</text></svg><div>You <b>${fmtP(A.you-1)}</b> · Hold <b>${fmtP(A.hold-1)}</b><br>Next chart in <b class="cd">--</b></div>`;
   $('#playBtn').textContent='See today\'s results';
- }else{$('#leadH').textContent='A real company. A real stretch of history.';$('#leadP').style.display='';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
+ }else{$('#leadH').textContent='A mystery stock. Real history. One button.';$('#leadP').style.display='';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
  requestAnimationFrame(()=>drawLead(R));
  const ds=Object.values(ST.daily);$('#stStreak').textContent=ST.lastDaily>=no-1?ST.streak:0;$('#stPlayed').textContent=ds.length+ST.practice;
  $('#stBeat').textContent=ds.length?Math.round(100*ds.filter(x=>x.beat).length/ds.length)+'%':'–';
@@ -1418,7 +1416,7 @@ function startRound(R){
  $('#pKicker').textContent=(R.mode==='daily'?'Daily · No. '+R.no:'Practice · Round '+R.no)+' · '+R.M.short;
  $('#pName').textContent='Mystery company';
  $('#rYouL').textContent='Your '+money(R.V0,R.m);
- const others=Object.keys(SER).filter(t=>SER[t].m===R.m&&t!==R.sc.t&&t!==R.bench);const wp=tapeHTML(others,18);$('#wellPrint').innerHTML=`<div>${wp}</div><div>${wp}</div>`;
+ const others=Object.keys(SER).filter(t=>SER[t].m===R.m&&t!==R.sc.t&&t!==R.bench);$('#wellPrint').innerHTML='';
  const hb=$('#hold');hb.classList.remove('in','off','up','dn');hb.style.setProperty('--tu',0);hb.style.setProperty('--td',0);
  $('#holdL1').textContent='Hold to buy';$('#holdL2').textContent='let go to sell · 0.2% per trade';
  $('#penTag').classList.remove('on');
@@ -1450,7 +1448,7 @@ function checkNotes(k){
  if(P[k]>G.peak)G.peak=P[k];G.dip=Math.min(G.dip,P[k]/G.peak-1);
  // real news, shown on the day it reached the market; play slows down so you can react
  const nw=R.news;
- if(nw&&G.ni<nw.length&&k>=nw[G.ni].k-1){const o=nw[G.ni++];G.slowT=performance.now()+2600;{const dt=new Date(R.T[o.k]);note(o.co?MON[dt.getUTCMonth()]+' '+dt.getUTCDate()+' · Company news':'Markets · Wall Street',o.e.b,o.e.tone==='bad',o.e.tone,true)}}
+ if(nw&&G.ni<nw.length&&k>=nw[G.ni].k){const o=nw[G.ni++];G.slowT=performance.now()+2600;{const dt=new Date(R.T[o.k]);note(MON[dt.getUTCMonth()]+' '+dt.getUTCDate()+' · '+(o.co?'Company news':'Markets'),o.e.b,false,'',true)}}
 }
 let noteT=0;
 function note(k,t,bad,tone,news){
@@ -1462,7 +1460,7 @@ function note(k,t,bad,tone,news){
 function updateReadout(){
  const R=G.R,k=G.lastK,v=G.vals[k],you=v/R.V0-1,st=R.P[k]/R.P[R.k0]-1;
  $('#rYou').textContent=money(v,R.m);const yc=$('#rYouC');yc.textContent=fmtP(you);yc.className='chg '+(you>.0005?'up':you<-.0005?'dn':'');
- const vs=(1+you)-(1+st),vEl=$('#rVs');vEl.innerHTML=`<i class="${vs>=0?'a':'b'}"></i>${vs>=0?'+':MINUS}${fmtPts(vs)} pts vs holding`;
+ const vs=(1+you)/((1+st)*(1-FEE))-1,vEl=$('#rVs');vEl.innerHTML=`<i class="${vs>=0?'a':'b'}"></i>${fmtP(vs,0)} vs holding`;
  $('#rStock').textContent=fmtP(st);$('#rStock').style.color=st>=0?'#174F34':'#B23A2E';
  const p=$('#rPill');p.classList.toggle('in',G.pos);p.textContent=G.pos?'Invested':'Cash';
  const N=R.n-1-R.k0,day=Math.max(0,k-R.k0);$('#pDay').textContent='Day '+nf.format(day)+' of '+nf.format(N);$('#pBar').style.width=(100*day/N)+'%';
@@ -1487,9 +1485,9 @@ function render(){
  const now=performance.now();if(now-lastRead>60){lastRead=now;updateReadout()}
 }
 function finish(){
- if(G.done)return;G.done=true;G.real=true;G.cur=G.R.n-1;G.pos=false;G.entryK=-1;
+ if(G.done)return;G.done=true;G.cur=G.R.n-1;G.pos=false;G.entryK=-1;
  const hb=$('#hold');hb.classList.add('off');hb.classList.remove('in','up','dn');hb.style.setProperty('--tu',0);hb.style.setProperty('--td',0);$('#penTag').classList.remove('on');
- $('#holdL1').textContent='Market closed';$('#holdL2').textContent='the years are on the axis now';clearTimeout(noteT);$('#note').classList.remove('on');G.noteQ=null;
+ $('#holdL1').textContent='Market closed';$('#holdL2').textContent='who was it?';clearTimeout(noteT);$('#note').classList.remove('on');G.noteQ=null;
  SND.bell();vib([30,60,30,60,30]);
  setTimeout(()=>{$('#stamp').classList.add('on');SND.stamp();vib(40)},500);
  const R=G.R;
@@ -1499,7 +1497,7 @@ function finish(){
   if(ST.lastDaily===R.no-1)ST.streak++;else if(ST.lastDaily!==R.no)ST.streak=1;
   ST.lastDaily=R.no;ST.maxStreak=Math.max(ST.maxStreak,ST.streak);save();
  }else if(R.mode==='practice'){ST.practice++;save()}
- setTimeout(()=>{if(G&&G.R===R)askGuess(R,()=>{if(G&&G.R===R)results(R,G.trades,true)})},1700);
+ setTimeout(()=>{if(G&&G.R===R)askGuess(R,()=>{if(!(G&&G.R===R))return;G.real=true;$('#holdL2').textContent='the years are on the axis now';render();setTimeout(()=>{if(G&&G.R===R)results(R,G.trades,true)},900)})},1700);
 }
 
 /* Who was it? Name the company before the reveal: four choices, one right */
@@ -1754,15 +1752,15 @@ function results(R,trades,fresh){
  else{H=`You trailed holding by ${mo(-V0*diff)}`;dek=`You were in the market ${Math.round(A.inPct*100)}% of the time. Your days in cash missed more gains than they dodged losses.`}
  $('#wfH').textContent=H;$('#wfDek').textContent=dek;
  A.rivals=rivalsBeat(R,A);
- $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span><span class="gchip">Ahead of <b>${Math.round(A.rivals*100)}%</b> of coin-flip traders</span><div class="gwhy">${esc(gradeWhy(A))} Grades judge your calls against just holding; the coin-flip traders are 500 random players on this same chart.</div>`;
+ $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b> vs holding</span><span class="gchip">Beat <b>${Math.round(A.rivals*100)}%</b> of random strategies</span><div class="gwhy">${esc(gradeWhy(A))}</div>`;
  // the news, and your calls
- const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You held',out:'You stayed out'};
+ const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You kept holding',out:'You were in cash'};
  $('#newsSec').style.display=calls.length?'':'none';
- const cj=calls.filter(c=>!c.mk),nGood=cj.filter(c=>c.good&&!c.flat).length,nBad=cj.filter(c=>!c.good).length,nFlat=cj.filter(c=>c.flat).length;
- $('#nlist').innerHTML=calls.length?`<div class="nsum">${cj.length?[nGood?`<b>${nGood}</b> good ${plural(nGood,'call')}`:'',nBad?`<b>${nBad}</b> cost you`:'',nFlat?`<b>${nFlat}</b> made no real difference`:''].filter(Boolean).join(' · '):'Only market backdrop this round, nothing to judge.'}</div>`+calls.map(c=>{const e=c.o.e,tag=e.t==='*'?'Market':e.tone==='bad'?'Bad news':e.tone==='good'?'Good news':'Mixed news';
+ const cj=calls.filter(c=>!c.mk&&!c.nocall),nGood=cj.filter(c=>c.good&&!c.flat).length,nBad=cj.filter(c=>!c.good).length,nFlat=cj.filter(c=>c.flat).length;
+ $('#nlist').innerHTML=calls.length?`<div class="nsum">${cj.length?[nGood?`<b>${nGood}</b> good ${plural(nGood,'call')}`:'',nBad?`<b>${nBad}</b> cost you`:'',nFlat?`<b>${nFlat}</b> made no real difference`:''].filter(Boolean).join(' · '):'No calls to judge this round: you were already out when the news broke.'}</div>`+calls.map(c=>{const e=c.o.e,tag=e.t==='*'?'Market':e.tone==='bad'?'Bad news':e.tone==='good'?'Good news':'Mixed news';
   return `<div class="nrow"><div class="nmeta"><span>${fmtMonT(R.T[c.k])}</span><span class="nt ${e.tone}">${tag}</span></div>`+
    `<div class="nh">${esc(e.h)}</div>`+
-   `<div class="ncall"><span class="act">${ACT[c.act]}</span><span class="mv ${c.r>=0?'up':'dn'}">${c.full?'Month after':'After'} ${Math.abs(c.r)<.005?'0%':fmtP(c.r,0)}</span><span class="vd ${c.mk||c.flat?'':c.good?'good':'bad'}">${c.mk?'Backdrop':c.flat?'No real effect':c.good?'Good call':'Cost you'}</span></div>`+
+   `<div class="ncall"><span class="act">${ACT[c.act]}</span><span class="mv ${c.r>=0?'up':'dn'}">${c.full?'Month after':'After'} ${Math.abs(c.r)<.005?'0%':fmtP(c.r,0)}</span>${c.mk?'':c.nocall?'<span class="vd">Already out</span>':`<span class="vd ${c.flat?'':c.good?'good':'bad'}">${c.flat?'No real effect':c.good?'Good call':'Cost you'}</span>`}</div>`+
    `<p class="nwhy">${esc(c.why)} <a href="${esc(e.u)}" target="_blank" rel="noopener">Source</a></p></div>`}).join(''):'';
  // key moments
  const ms=A.moments;
@@ -1790,7 +1788,7 @@ function results(R,trades,fresh){
  $$('#clip .lrow').forEach(b=>b.addEventListener('click',()=>{SND.tap();openLesson(b.dataset.les)}));
  // share
  track('round',g,{mode:R.mode,day:R.mode==='daily'?R.no:null});
- SH={R,A,g,ttl,text:shareText(R,A,g)};$('#sPrev').textContent=SH.text.replace(/\nCan you beat[\s\S]*$/,'');$('#shareBtn').onclick=()=>{SND.tap();openShare()};
+ SH={R,A,g,ttl,text:shareText(R,A,g)};$('#sPrev').textContent=SH.text;$('#shareBtn').onclick=()=>{SND.tap();openShare()};
  $('#nextTxt').textContent=R.mode==='daily'?'Next daily chart at midnight':'';
  // reveal sequence
  const rv=$$('#results .rv');rv.forEach(e=>e.classList.remove('on'));
@@ -1809,10 +1807,8 @@ function results(R,trades,fresh){
  $('#homeBtn').onclick=$('#rBack').onclick=()=>{SND.tap();home()};
 }
 function shareText(R,A,g){
- const segs=A.segs.map(b=>b?'🟩':'⬜').join('');
- const rv=A.rivals!=null?`🎲 Beat ${Math.round(A.rivals*100)}% of coin-flip traders\n`:'';
- const gq=R.guess?(R.guess.ok?'🔍 Named the company\n':'🔍 Missed the company\n'):'';
- return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n📈 Me ${fmtP(A.you-1,0)} · Hold ${fmtP(A.hold-1,0)} · ${R.benchName} ${fmtP(A.spy-1,0)}\n${segs}\n${rv}${gq}Grade ${g} · ${A.nTr} ${plural(A.nTr,'trade')} · in ${Math.round(A.inPct*100)}% of the time\nCan you beat just holding on? ${GAME_URL}`;
+ const ahead=A.you/A.hold-1,gq=R.guess?(R.guess.ok?'🔍 I named the mystery stock':'🔍 The mystery stock fooled me'):'🔍 Who was it? I won\'t say';
+ return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n${gq}\n📈 Me ${fmtP(A.you-1,0)} · Just holding ${fmtP(A.hold-1,0)}\n${ahead>=0?'🏆':'📉'} ${Math.abs(Math.round(ahead*100))}% ${ahead>=0?'ahead of':'behind'} holding · Grade ${g}\nCan you beat it? ${GAME_URL}`;
 }
 
 /* ============ lessons sheet ============ */
