@@ -556,8 +556,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .gskip{display:block;margin:12px auto 0;font-family:var(--mono);font-size:12px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
 .gres{margin-top:10px;font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;color:var(--ink-2)}
 .gres .ok{color:var(--green);font-weight:600}.gres .no{color:var(--ink-3)}
-.gline{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-2);margin-bottom:12px;line-height:1.5}
-.gline b{color:var(--ink);font-weight:600}
+.gline{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gchip{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-2);padding:6px 11px;border-radius:99px;background:rgba(26,24,20,.06)}
+.gchip b{color:var(--ink);font-weight:600}
+.gwhy{flex-basis:100%;font-size:13.5px;line-height:1.45;color:var(--ink-3);margin-top:4px;max-width:400px}
 .badge.no{text-decoration:none;border-color:rgba(178,58,46,.45);color:var(--red);background:rgba(178,58,46,.06)}
 .sprev{white-space:pre-line;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink-2);text-align:center;margin-top:2px;padding:12px;border-radius:14px;background:rgba(26,24,20,.04)}
 .sprev::before{content:"What you'll share";display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
@@ -687,9 +689,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    </div>
 
    <div class="verdict rv">
-    <div class="gline" id="gLine"></div>
     <h4 id="wfH">Where the money went</h4>
     <p id="wfDek"></p>
+    <div class="gline" id="gLine"></div>
    </div>
 
    <div class="sec rv" id="newsSec">
@@ -1401,7 +1403,7 @@ function drawLead(R){
  c.fillStyle=CO.ink;c.beginPath();c.arc(ex,ey,5,0,7);c.fill();
 }
 setInterval(()=>{const e=document.querySelector('#leadDone .cd');const t=$('#nextTxt');const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));const txt=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(e)e.textContent=txt;if(t&&RES&&RES.R.mode==='daily')t.textContent='Next daily chart in '+txt},1000);
-function tapeHTML(tks,count){let h='';const bag=tks.slice().sort(()=>Math.random()-.5);for(let i=0;i<count;i++){const t=bag[i%bag.length],s=SER[t],j=1+Math.floor(Math.random()*(s.p.length-1)),r=s.p[j]/s.p[j-1]-1;h+=`<span><b>${esc(DISP[t]||t)}</b><em class="${r>=0?'u':'d'}">${r>=0?'▲':'▼'} ${Math.abs(r*100).toFixed(2)}%</em></span>`}return h}
+function tapeHTML(tks,count){let h='';const bag=tks.slice().sort(()=>Math.random()-.5);for(let i=0;i<count;i++){const t=bag[i%bag.length],s=SER[t],j=1+Math.floor(Math.random()*(s.p.length-1)),r=s.p[j]/s.p[j-1]-1;if(Math.abs(r)<.0005){i--;continue}h+=`<span><b>${esc(DISP[t]||t)}</b><em class="${r>=0?'u':'d'}">${r>=0?'▲':'▼'} ${Math.abs(r*100).toFixed(2)}%</em></span>`}return h}
 function buildTape(){const tks=Object.keys(SER).filter(t=>t!=='SPY'&&t!=='NIFTY');const h=tapeHTML(tks,30);$('#tape').innerHTML=h+h}
 
 /* ============ play ============ */
@@ -1750,7 +1752,7 @@ function results(R,trades,fresh){
  else{H=`You trailed holding by ${mo(-V0*diff)}`;dek=`You were in the market ${Math.round(A.inPct*100)}% of the time. Your days in cash missed more gains than they dodged losses.`}
  $('#wfH').textContent=H;$('#wfDek').textContent=dek;
  A.rivals=rivalsBeat(R,A);
- $('#gLine').innerHTML=`<b>Grade ${g}</b> · ${esc(gradeWhy(A))}<br>You finished ahead of <b>${Math.round(A.rivals*100)}%</b> of 500 coin-flip traders on this chart.`;
+ $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span><span class="gchip">Ahead of <b>${Math.round(A.rivals*100)}%</b> of coin-flip traders</span><div class="gwhy">${esc(gradeWhy(A))} Grades judge your calls against just holding; the coin-flip traders are 500 random players on this same chart.</div>`;
  // the news, and your calls
  const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You held',out:'You stayed out'};
  $('#newsSec').style.display=calls.length?'':'none';
