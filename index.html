@@ -595,7 +595,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    <div class="lead-chart"><canvas id="leadCv"></canvas><div class="lens" aria-hidden="true"><span>?</span></div></div>
    <div class="lead-body">
     <h2 id="leadH">A mystery stock. Real history. One button.</h2>
-    <p id="leadP">Real headlines break as it plays. Finish ahead of as many of 500 traders as you can, then name the company.</p>
+    <p id="leadP">Real headlines break as it plays. Beat simply holding on, then name the company.</p>
     <div class="facts" id="leadFacts"></div>
     <div class="lead-done" id="leadDone" style="display:none"></div>
     <button class="btn green" id="playBtn" style="width:100%;height:64px;font-size:16px">Play today's chart</button>
@@ -748,7 +748,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="sb">
   <div class="step"><svg viewBox="0 0 86 70"><path d="M6 52 L16 46 L24 49 L33 36 L41 40 L50 26 L58 31 L66 18 L74 22 L80 14" fill="none" stroke="#1A1814" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="60" y="58" font-family="Fraunces" font-weight="900" font-size="20" fill="#1A1814">?</text></svg><div><b>A real stock plays out</b><span>Real daily prices from a real US company. Real headlines break as it happens. Its name and the years stay hidden until the closing bell.</span></div></div>
   <div class="step"><svg viewBox="0 0 86 70"><rect x="10" y="22" width="66" height="30" rx="9" fill="#2B8A5B" stroke="#174F34" stroke-width="2.5"/><text x="43" y="42" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="12" fill="#F6F1E4">HOLD</text><circle cx="58" cy="16" r="6" fill="none" stroke="#1A1814" stroke-width="2"/></svg><div><b>Hold to be in, let go for cash</b><span>Press and hold to own the stock; the shading turns green while that trade is up and red while it's down. Let go to sell. Each trade costs 0.2%, and cash earns interest. Space bar works too.</span></div></div>
-  <div class="step"><svg viewBox="0 0 86 70"><circle cx="43" cy="35" r="20" fill="none" stroke="#1F6B46" stroke-width="2"/><circle cx="43" cy="35" r="14" fill="none" stroke="#1F6B46" stroke-width="1.2" stroke-dasharray="2 2"/><text x="43" y="41" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="17" fill="#174F34">A</text></svg><div><b>Beat the field</b><span>500 traders play the same chart, buying and selling at random. Your score is where you finish among them. Then name the company and see why you won or lost.</span></div></div>
+  <div class="step"><svg viewBox="0 0 86 70"><circle cx="43" cy="35" r="20" fill="none" stroke="#1F6B46" stroke-width="2"/><circle cx="43" cy="35" r="14" fill="none" stroke="#1F6B46" stroke-width="1.2" stroke-dasharray="2 2"/><text x="43" y="41" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="17" fill="#174F34">A</text></svg><div><b>Beat just holding</b><span>Your grade is how your money ends against simply buying on day one and holding. B is level, A is ahead. Then name the company and see why you won or lost.</span></div></div>
   <p class="howfoot">One new chart a day, the same for everyone. Practice as much as you like. Every round teaches lessons drawn from your own trades; collect all 26.</p>
   <button class="btn green" data-close style="width:100%">Got it</button>
  </div>
@@ -766,7 +766,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="sb" style="font-size:15px;line-height:1.55;color:var(--ink-2)">
   <p style="margin-top:12px"><b style="color:var(--ink)">US prices.</b> Daily closing prices from 1993 to 2018, adjusted for splits and dividends, so "just hold" includes dividends reinvested. The market benchmark is the SPY S&amp;P 500 index fund. You start with $10,000.</p>
   <p style="margin-top:10px"><b style="color:var(--ink)">Trades.</b> You buy or sell at that day's close. Each trade costs 0.2% of your money, standing in for brokerage, the bid-ask spread and transaction taxes. In US rounds, cash earns that year's average 3-month Treasury bill rate.</p>
-  <p style="margin-top:10px"><b style="color:var(--ink)">Your rank.</b> 500 simulated traders play the same chart. Each makes 2 to 20 trades at random moments, pays the same costs and earns the same interest on cash. You rank by money at the closing bell. Everyone who plays a chart faces the same 500, and the grade is your rank: A+ is the top 5%.</p>
+  <p style="margin-top:10px"><b style="color:var(--ink)">Your grade.</b> Your money at the closing bell against simply holding the stock from day one: A+ is 20% or more ahead, A is ahead, B is level (within 3%), C, D and F are behind. <b style="color:var(--ink)">Luck check.</b> 500 simulated traders play the same chart, each making 2 to 20 trades at random moments with the same costs and interest. The luck check says how many finished behind you.</p>
   <p style="margin-top:10px"><b style="color:var(--ink)">Where the money went.</b> Your result differs from holding only on days you sat in cash, plus fees. We split those days into the 10 best days, the 10 worst days and everything else, and show what each group was worth.</p>
   <p style="margin-top:10px"><b style="color:var(--ink)">Key moments.</b> After each round we look for the turning points in your trades, like selling after a big fall or chasing a hot run, and link each one to a lesson.</p>
   <p style="margin-top:10px"><b style="color:var(--ink)">Drip-feeding.</b> Splits your starting money into equal monthly buys on the first trading day of each month.</p>
@@ -851,7 +851,7 @@ const SCEN=[
  {t:'RRC',a:'2013-06-03',b:'2016-03-31',l:'sector',s:'Range Resources, a natural gas producer, as energy prices collapsed. A whole industry fell at once.'},
  {t:'MA',a:'2006-05-25',b:'2010-12-31',l:'compounding',ipo:1,s:'Mastercard from its 2006 IPO. It kept compounding, and finished far ahead even after a crisis-era fall of more than 60%.'},
  {t:'SBUX',a:'2006-01-03',b:'2011-12-30',l:'behaviour',s:'Starbucks lost over 80% in the slump of 2006 to 2008, then roared back. Selling near the bottom locked in the worst of it.'},
- {t:'WMT',a:'1999-06-01',b:'2008-06-30',l:'value',s:'Walmart: a giant, growing business with a stock that went mostly sideways for nine years. A great company isn\'t always a great investment from any starting price.'},
+ {t:'WMT',a:'1999-06-01',b:'2008-06-30',l:'value',s:'Walmart: a giant, growing business with a stock that went mostly sideways for the better part of a decade. A great company isn\'t always a great investment from any starting price.'},
  {t:'PFE',a:'1999-06-01',b:'2009-12-31',l:'value',s:'Pfizer\'s lost decade. Even with dividends reinvested, holders were down over ten years.'},
  {t:'BBY',a:'2012-06-01',b:'2015-06-30',l:'behaviour',s:'Best Buy, written off as a casualty of online shopping, staged a turnaround and nearly doubled.'},
  {t:'UAA',a:'2012-01-03',b:'2018-04-10',l:'fomo',s:'Under Armour\'s rise and fall. A hot growth story more than tripled, then gave most of it back.'},
@@ -1145,22 +1145,21 @@ function findMoments(R,A,trades){
  pick.sort((a,b)=>a.k-b.k).forEach((m,i)=>m.no=i+1);
  return pick;
 }
-// One score: your place among 500 traders on this same chart. The grade is that place, in letters.
-function grade(A){const t=A.top;return t<=.05?'A+':t<=.15?'A':t<=.35?'B':t<=.6?'C':t<=.85?'D':'F'}
+// One score: how your money ended against simply holding the same stock. B = level with holding.
+function grade(A){const rel=A.you/A.hold;return rel>=1.2?'A+':rel>=1.03?'A':rel>=.97?'B':rel>=.85?'C':rel>=.7?'D':'F'}
 const rankTxt=r=>'#'+nf.format(r)+' of '+FIELD_N;
 function gradeWhy(A){
- if(A.inPct>=.97)return `You held the whole way. On this chart that finished ${rankTxt(A.rank)}.`;
- if(A.inPct<=.03&&A.nTr===0)return `You stayed in cash the whole way. On this chart that finished ${rankTxt(A.rank)}.`;
- return `Just holding would have finished ${rankTxt(A.holdRank)}.`}
+ if(A.inPct>=.97)return 'You held the whole way, so you matched holding: a B. Beat holding for an A, by 20% or more for an A+.';
+ return 'Your grade is how your money ended against just holding. B means level, A means ahead, A+ means 20% or more ahead.'}
 function titleFor(A){
- const t=A.top;
- if(A.inPct>=.97)return t<=.35?'Held strong':'Loyal to the end';
- if(t<=.05)return A.inPct<.35?'Well-timed exit':'Perfect timing';
- if(t<=.15)return 'Sharp calls';
- if(t<=.35)return 'Steady hands';
+ const rel=A.you/A.hold;
+ if(A.inPct>=.97)return 'Held strong';
+ if(rel>=1.2)return A.inPct<.35?'Well-timed exit':'Perfect timing';
+ if(rel>=1.03)return 'Sharp calls';
+ if(rel>=.97)return 'Level with holding';
  if(A.nTr>=30)return 'Too many trades';
- if(A.panic>=2)return 'Sold in a panic';
- if(A.inPct<.35)return 'Stayed in cash';
+ if(A.panic>=2)return 'Sold too soon';
+ if(A.inPct<.2)return 'Mostly in cash';
  return 'Second-guessed it';
 }
 /* Ten squares, one per tenth of the round: green when your money did better than just holding over that
@@ -1218,7 +1217,7 @@ function pickLesson(R,A){
  if(A.hold<.4)c.survivorship=1.5;
  if(sc.ipo)c.ipo=2;
  if(sc.l&&!(sc.l in c))c[sc.l]=1.2;
- if(A.you>=A.hold){delete c.time;delete c.hindsight} // no scolding about missed days after you beat holding
+ if(A.you>=A.hold*1.03){for(const k of ['time','hindsight','behaviour','losers','winners','knife','fomo'])delete c[k]} // no telling-off after a round that beat holding
  for(const k in c){if(k===sc.l)c[k]+=2;if(!have.has(k))c[k]+=2.5}
  return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
 }
@@ -1433,9 +1432,9 @@ function home(){
   $('#leadH').textContent=R.name;
   $('#leadP').style.display='none';$('#leadFacts').style.display='none';
   $('#leadDone').style.display='flex';
-  $('#leadDone').innerHTML=`<svg class="stampmini" viewBox="-70 -70 140 140">${rosette(.8)}<text x="0" y="14" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="44" fill="#174F34">${g}</text></svg><div><b>${rankTxt(A.rank)}</b> · You <b>${fmtP(A.you-1)}</b> · Hold <b>${fmtP(A.hold-1)}</b><br>Next chart in <b class="cd">--</b></div>`;
+  $('#leadDone').innerHTML=`<svg class="stampmini" viewBox="-70 -70 140 140">${rosette(.8)}<text x="0" y="14" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="44" fill="#174F34">${g}</text></svg><div>You <b>${fmtP(A.you-1)}</b> · Hold <b>${fmtP(A.hold-1)}</b><br>Next chart in <b class="cd">--</b></div>`;
   $('#playBtn').textContent='See today\'s results';
- }else{$('#leadH').textContent='A mystery stock. Real history. One button.';$('#leadP').style.display='';$('#leadP').textContent=CH&&CH.no===no?(CH.rank?`A friend finished ${rankTxt(CH.rank)} on today's chart. Can you beat that?`:`A friend ended today's chart with ${Math.abs(Math.round(CH.pct*100))}% ${CH.pct>=0?'more':'less'} money than just holding. Can you beat that?`):'Real headlines break as it plays. Finish ahead of as many of 500 traders as you can, then name the company.';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
+ }else{$('#leadH').textContent='A mystery stock. Real history. One button.';$('#leadP').style.display='';$('#leadP').textContent=CH&&CH.no===no?(CH.rank?`A friend finished ${rankTxt(CH.rank)} on today's chart. Can you beat that?`:`A friend ended today's chart with ${Math.abs(Math.round(CH.pct*100))}% ${CH.pct>=0?'more':'less'} money than just holding. Can you beat that?`):'Real headlines break as it plays. Beat simply holding on, then name the company.';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
  requestAnimationFrame(()=>drawLead(R));
  const ds=Object.values(ST.daily);$('#stStreak').textContent=ST.lastDaily>=no-1?ST.streak:0;$('#stPlayed').textContent=ds.length+ST.practice;
  $('#stBeat').textContent=ds.length?Math.round(100*ds.filter(x=>x.beat).length/ds.length)+'%':'–';
@@ -1515,7 +1514,7 @@ const day0=()=>G&&G.lastK<=G.R.k0&&!G.trades.length;
 function updateReadout(){
  const R=G.R,k=G.lastK,v=G.vals[k],you=v/R.V0-1,st=R.P[k]/R.P[R.k0]-1;
  $('#rYou').textContent=money(v,R.m);const yc=$('#rYouC');yc.textContent=fmtP(you);yc.className='chg '+(you>.0005?'up':you<-.0005?'dn':'');
- const vEl=$('#rVs');if(day0())vEl.innerHTML='<i class="a"></i>vs 500 traders';else{const rk=rankAt(R,k,v/R.V0),hk=rankAt(R,k,(1+st)*(1-FEE));vEl.innerHTML=`<i class="${rk<=hk?'a':'b'}"></i>${rankTxt(rk)}`}
+ const vEl=$('#rVs');if(day0())vEl.innerHTML='<i class="a"></i>Beat holding';else{const d=v-R.V0*(1+st)*(1-FEE),lv=Math.abs(d)<R.V0*.0005;vEl.innerHTML=`<i class="${d>=0?'a':'b'}"></i>${lv?'Level with holding':(d>0?'+':MINUS)+money(Math.abs(d),R.m)+' vs holding'}`}
  $('#rStock').textContent=fmtP(st);$('#rStock').style.color=st>=0?'#174F34':'#B23A2E';
  const p=$('#rPill');p.classList.toggle('in',G.pos);p.textContent=G.pos?'Invested':'Cash';
  const N=R.n-1-R.k0,day=Math.max(0,k-R.k0);$('#pDay').textContent='Day '+nf.format(day)+' of '+nf.format(N);$('#pBar').style.width=(100*day/N)+'%';
@@ -1779,7 +1778,7 @@ function results(R,trades,fresh){
  // certificate: back
  $('#bName').textContent=R.name;
  $('#bPer').textContent=`${R.tick} · ${fmtMonT(R.T[R.k0])} – ${fmtMonT(R.T[R.n-1])} · ${yrsTxt(A.yrs)}`;
- $('#cBody').innerHTML=`This certifies that the bearer traded <b>${esc(R.name)}</b>, turned ${mo(V0)} into <b>${mo(V0*A.you)}</b> and finished <b>${rankTxt(A.rank)}</b>.${R.m==='US'?' Prices include dividends. Cash earned the Treasury bill rate.':''}`;
+ $('#cBody').innerHTML=`This certifies that the bearer traded <b>${esc(R.name)}</b>, turned ${mo(V0)} into <b>${mo(V0*A.you)}</b> and ${A.you>=A.hold?'beat':'trailed'} simply holding.${R.m==='US'?' Prices include dividends. Cash earned the Treasury bill rate.':''}`;
  const yc=Math.pow(Math.max(A.you,1e-6),1/A.yrs)-1;
  const st=[
   ['In the market',Math.round(A.inPct*100)+'%','of the trading days',''],
@@ -1812,16 +1811,16 @@ function results(R,trades,fresh){
  else if(feeV>=Math.abs(diff*V0)*.5)why=`${A.nTr} trades at 0.2% each cost ${mo(feeV)}. Every in-and-out has to earn more than its cost.`;
  else why='Your days in cash missed more gains than they dodged losses.';
  const tieH=Math.abs(diff)<.0005;
- $('#wfH').textContent=`You finished ${rankTxt(A.rank)}`;
- $('#wfDek').textContent=(A.inPct>=.999?'You held the whole way and matched the stock exactly. ':tieH?'You ended level with just holding. ':`You ended with ${mo(Math.abs(V0*diff))} ${diff>0?'more':'less'} than just holding (${mo(holdV)}). `)+why;
+ $('#wfH').textContent=A.inPct>=.999?'You held the whole way':tieH?'Level with just holding':diff>0?`You beat holding by ${mo(V0*diff)}`:`Holding beat you by ${mo(-V0*diff)}`;
+ $('#wfDek').textContent=`You ${fmtP(A.you-1,0)} (${mo(V0*A.you)}) · Just holding ${fmtP(A.hold-1,0)} (${mo(holdV)}). `+why;
  A.rivals=rivalsBeat(R,A);
- const chF=CH&&R.mode==='daily'&&CH.no===R.no?(CH.rank?`<span class="gchip">${A.rank<=CH.rank?'Beat':'Behind'} your friend's <b>#${nf.format(CH.rank)}</b></span>`:`<span class="gchip">${A.you/A.hold-1>=CH.pct?'Beat':'Behind'} your friend</span>`):'';
- $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span> <span class="gchip">Top <b>${Math.max(1,Math.ceil(A.top*100))}%</b></span> ${chF}<div class="gwhy">${esc(gradeWhy(A))}</div>`;
+ const chF=CH&&R.mode==='daily'&&CH.no===R.no?(CH.rank?`<span class="gchip">Your friend finished <b>#${nf.format(CH.rank)}</b> of 500</span>`:`<span class="gchip">${A.you/A.hold-1>=CH.pct?'Beat':'Behind'} your friend's <b>${fmtP(CH.pct,0)}</b></span>`):'';
+ $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b></span> ${chF}<div class="gwhy">${esc(gradeWhy(A))}</div>`;
  // the news, and your calls
  const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You stayed in',out:'You stayed in cash'};
  $('#newsSec').style.display=calls.length?'':'none';
  const cj=calls.filter(c=>!c.mk&&!c.nocall),nGood=cj.filter(c=>c.good&&!c.flat).length,nBad=cj.filter(c=>!c.good).length,nFlat=cj.filter(c=>c.flat).length;
- $('#nlist').innerHTML=calls.length?`<div class="nsum">${cj.length?[nGood?`<b>${nGood}</b> good ${plural(nGood,'call')}`:'',nBad?`<b>${nBad}</b> cost you`:'',nFlat?`<b>${nFlat}</b> made no real difference`:''].filter(Boolean).join(' · '):'You didn\'t trade right after any of these headlines.'}</div>`+calls.map(c=>{const e=c.o.e,tag=e.t==='*'?'Market':e.tone==='bad'?'Bad news':e.tone==='good'?'Good news':'Mixed news';
+ $('#nlist').innerHTML=calls.length?`<div class="nsum">${cj.length?`You traded right after <b>${cj.length}</b> of ${calls.length} ${plural(calls.length,'headline')}: `+[nGood?`${nGood} good ${plural(nGood,'call')}`:'',nBad?`${nBad} cost you`:'',nFlat?`${nFlat} made no real difference`:''].filter(Boolean).join(', ')+'.':'You didn\'t trade right after any of these headlines.'}</div>`+calls.map(c=>{const e=c.o.e,tag=e.t==='*'?'Market':e.tone==='bad'?'Bad news':e.tone==='good'?'Good news':'Mixed news';
   return `<div class="nrow"><div class="nmeta"><span>${fmtMonT(R.T[c.k])}</span> <span class="nt ${e.tone}">${tag}</span></div>`+
    `<div class="nh">${esc(e.h)}</div>`+
    `<div class="ncall"><span class="act">${ACT[c.act]}</span><span class="mv ${c.r>=0?'up':'dn'}">${c.full?'3 months on':'After'} ${Math.abs(c.r)<.005?'0%':fmtP(c.r,0)}</span>${c.mk||c.nocall?'':`<span class="vd ${c.flat?'':c.good?'good':'bad'}">${c.flat?'No real effect':c.good?'Good call':'Cost you'}</span>`}</div>`+
@@ -1841,7 +1840,8 @@ function results(R,trades,fresh){
   ['Swings a year',Math.round(A.vol*100)+'%',`${B}: ${Math.round(A.svol*100)}%`],
   ['Sold at a profit',A.closed.length?A.win.length+' of '+A.closed.length:'–',A.closed.length?`trades you closed; the last one ${A.runs.length&&A.runs[A.runs.length-1].open?'was still open':'was closed'}`:'no closed trades'],
   ['Monthly slices',mo(A.dca),`${mo(V0)} spread over the months, vs ${mo(V0*A.hold)} all at once`],
-  ['Cash interest',fmtP(A.cashY),'a year, from Treasury bills']
+  ['Cash interest',fmtP(A.cashY),'a year, from Treasury bills'],
+  ['Luck check',Math.round(A.rivals*100)+'%','of 500 random traders on this chart finished behind you']
  ].map(([s,b,e])=>`<div><span>${esc(s)}</span><b>${esc(b)}</b><em>${esc(e)}</em></div>`).join('');
  // lesson of the day, plus the lessons behind your key moments
  const lid=pickLesson(R,A),L=LES[lid],isNew=!ST.lessons.includes(lid);
@@ -1853,7 +1853,7 @@ function results(R,trades,fresh){
  $$('#clip .lrow').forEach(b=>b.addEventListener('click',()=>{SND.tap();openLesson(b.dataset.les)}));
  // share
  track('round',g,{mode:R.mode,day:R.mode==='daily'?R.no:null});
- SH={R,A,g,ttl,text:shareText(R,A,g),vs:R.mode==='daily'?R.no+'r'+A.rank:null};$('#sPrev').textContent=SH.text;$('#shareBtn').onclick=()=>{SND.tap();openShare()};
+ SH={R,A,g,ttl,text:shareText(R,A,g),vs:R.mode==='daily'?R.no+'.'+Math.round((A.you/A.hold-1)*100):null};$('#sPrev').textContent=SH.text;$('#shareBtn').onclick=()=>{SND.tap();openShare()};
  $('#nextTxt').textContent=R.mode==='daily'?'Next daily chart at midnight':'';
  // reveal sequence
  const rv=$$('#results .rv');rv.forEach(e=>e.classList.remove('on'));
@@ -1872,9 +1872,10 @@ function results(R,trades,fresh){
  $('#homeBtn').onclick=$('#rBack').onclick=()=>{SND.tap();home()};
 }
 function shareText(R,A,g){
- const grid=A.calls.map(c=>c>0?'🟩':c<0?'🟥':'⬜').join('');
- const nm=R.guess&&R.guess.ok&&(ST.nameRun||0)>=2?`\n🔍 Named the company · ${ST.nameRun} in a row`:'';
- return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n${grid}\n🏁 ${rankTxt(A.rank)} · Grade ${g}\n📈 Me ${fmtP(A.you-1,0)} · Just holding ${fmtP(A.hold-1,0)}${nm}\nCan you beat #${nf.format(A.rank)}? ${GAME_URL}`;
+ const d=R.V0*(A.you-A.hold),lv=Math.abs(A.you/A.hold-1)<.0005,mo=v=>money(v,R.m);
+ const head=A.inPct>=.97?'🤝 I held the whole way':lv?'🤝 Level with just holding':d>0?`🏆 I beat just holding by ${mo(d)}`:`📉 Just holding beat me by ${mo(-d)}`;
+ const nm=R.guess?(R.guess.ok?`\n🔍 Named the company${(ST.nameRun||0)>1?` · ${ST.nameRun} in a row`:''}`:'\n🔍 The company fooled me'):'';
+ return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n${head} · Grade ${g}\n📈 Me ${fmtP(A.you-1,0)} · Just holding ${fmtP(A.hold-1,0)}${nm}\nCan you beat it? ${GAME_URL}`;
 }
 
 /* ============ lessons sheet ============ */
@@ -1929,7 +1930,7 @@ function shareCard(R,A,g,ttl){
  for(let i=0;i<48;i++){const t=i/48*Math.PI*2;x.beginPath();x.moveTo(Math.cos(t)*(r+8),Math.sin(t)*(r+8));x.lineTo(Math.cos(t)*(r+20),Math.sin(t)*(r+20));x.strokeStyle=GOLD;x.lineWidth=3;x.stroke()}
  x.restore();
  C(g,cx,cy+56,`900 ${g.length>1?140:160}px ${SER}`,'#174F34');
- C(ttl+'  ·  '+rankTxt(A.rank),W/2,cy+r+92,`italic 700 ${(ttl.length>16?48:54)}px ${SER}`,INK);
+ C(ttl,W/2,cy+r+92,`italic 700 58px ${SER}`,INK);
  // three returns
  const cols=[['YOU',A.you],['JUST HOLD',A.hold],[R.benchName.toUpperCase(),A.spy]],y0=cy+r+134;
  x.fillStyle='rgba(26,24,20,.06)';x.fillRect(80,y0,W-160,176);x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(80,y0,W-160,176);
@@ -1944,7 +1945,7 @@ function shareCard(R,A,g,ttl){
  C(`each square is a tenth of the round  ·  green: you beat holding`,W/2,sy+96,`500 26px ${MONO}`,INK2);
  // footer band
  x.fillStyle=INK;x.fillRect(0,H-170,W,170);
- C(`Can you beat #${nf.format(A.rank)} of 500?`,W/2,H-98,`italic 800 50px ${SER}`,P);
+ C('Can you beat just holding on?',W/2,H-98,`italic 800 50px ${SER}`,P);
  C('Play free  ·  '+GAME_SHORT,W/2,H-44,`500 ${GAME_SHORT.length>40?25:30}px ${MONO}`,'#CFC5AE');
  return c;
 }
