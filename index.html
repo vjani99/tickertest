@@ -1112,7 +1112,7 @@ function findMoments(R,A,trades){
 function grade(A){const rel=A.you/A.hold;return rel>=1.2?'A+':rel>=1.03?'A':rel>=.97?'B':rel>=.85?'C':rel>=.7?'D':'F'}
 function gradeWhy(A){const rel=A.you/A.hold,g=grade(A),p=Math.round(Math.abs(rel-1)*100);
  return (g==='B'?(A.inPct>=.97?'You held the whole way, so you matched holding exactly.':'You ended level with just holding.'):
-  `You finished ${p}% ${rel>1?'ahead of':'behind'} just holding.`)+' The grade judges your calls, not whether the stock went up.'}
+  `You ended with ${p}% ${rel>1?'more':'less'} money than just holding.`)+' The grade judges your calls, not whether the stock went up.'}
 function titleFor(A){
  const rel=A.you/A.hold;
  if(A.inPct>=.97)return 'Diamond hands';
@@ -1381,7 +1381,7 @@ function home(){
   $('#leadDone').style.display='flex';
   $('#leadDone').innerHTML=`<svg class="stampmini" viewBox="-70 -70 140 140">${rosette(.8)}<text x="0" y="14" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="44" fill="#174F34">${g}</text></svg><div>You <b>${fmtP(A.you-1)}</b> · Hold <b>${fmtP(A.hold-1)}</b><br>Next chart in <b class="cd">--</b></div>`;
   $('#playBtn').textContent='See today\'s results';
- }else{$('#leadH').textContent='A mystery stock. Real history. One button.';$('#leadP').style.display='';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
+ }else{$('#leadH').textContent='A mystery stock. Real history. One button.';$('#leadP').style.display='';$('#leadP').textContent=CH&&CH.no===no?`A friend ended today's chart with ${Math.abs(Math.round(CH.pct*100))}% ${CH.pct>=0?'more':'less'} money than just holding. Can you beat that?`:'Real headlines break as it plays. Beat simply holding on, then name the company.';$('#leadFacts').style.display='';$('#leadDone').style.display='none';$('#playBtn').textContent='Play today\'s chart'}
  requestAnimationFrame(()=>drawLead(R));
  const ds=Object.values(ST.daily);$('#stStreak').textContent=ST.lastDaily>=no-1?ST.streak:0;$('#stPlayed').textContent=ds.length+ST.practice;
  $('#stBeat').textContent=ds.length?Math.round(100*ds.filter(x=>x.beat).length/ds.length)+'%':'–';
@@ -1457,10 +1457,11 @@ function note(k,t,bad,tone,news){
  G.noteAt=now;const e=$('#note');$('#noteK').textContent=k;$('#noteT').textContent=t;e.classList.toggle('bad',!!bad);e.classList.toggle('news',!!news);e.classList.toggle('good',tone==='good');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');SND.note();vib(news?18:0);
  clearTimeout(noteT);noteT=setTimeout(()=>{e.classList.remove('on');if(G&&G.noteQ&&!G.done){const q=G.noteQ;G.noteQ=null;setTimeout(()=>note(...q),280)}},news?4200:2700);
 }
+const day0=()=>G&&G.lastK<=G.R.k0&&!G.trades.length;
 function updateReadout(){
  const R=G.R,k=G.lastK,v=G.vals[k],you=v/R.V0-1,st=R.P[k]/R.P[R.k0]-1;
  $('#rYou').textContent=money(v,R.m);const yc=$('#rYouC');yc.textContent=fmtP(you);yc.className='chg '+(you>.0005?'up':you<-.0005?'dn':'');
- const vs=(1+you)/((1+st)*(1-FEE))-1,vEl=$('#rVs');vEl.innerHTML=`<i class="${vs>=0?'a':'b'}"></i>${fmtP(vs,0)} vs holding`;
+ const vs=day0()?0:(1+you)/((1+st)*(1-FEE))-1,vEl=$('#rVs');vEl.innerHTML=`<i class="${vs>=0?'a':'b'}"></i>${fmtP(vs,0)} vs holding`;
  $('#rStock').textContent=fmtP(st);$('#rStock').style.color=st>=0?'#174F34':'#B23A2E';
  const p=$('#rPill');p.classList.toggle('in',G.pos);p.textContent=G.pos?'Invested':'Cash';
  const N=R.n-1-R.k0,day=Math.max(0,k-R.k0);$('#pDay').textContent='Day '+nf.format(day)+' of '+nf.format(N);$('#pBar').style.width=(100*day/N)+'%';
@@ -1752,7 +1753,7 @@ function results(R,trades,fresh){
  else{H=`You trailed holding by ${mo(-V0*diff)}`;dek=`You were in the market ${Math.round(A.inPct*100)}% of the time. Your days in cash missed more gains than they dodged losses.`}
  $('#wfH').textContent=H;$('#wfDek').textContent=dek;
  A.rivals=rivalsBeat(R,A);
- $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b> vs holding</span><span class="gchip">Beat <b>${Math.round(A.rivals*100)}%</b> of random strategies</span><div class="gwhy">${esc(gradeWhy(A))}</div>`;
+ $('#gLine').innerHTML=`<span class="gchip">Grade <b>${g}</b> vs holding</span><span class="gchip">Beat <b>${Math.round(A.rivals*100)}%</b> of random strategies</span>${CH&&R.mode==='daily'&&CH.no===R.no?`<span class="gchip">${A.you/A.hold-1>=CH.pct?'Beat':'Behind'} your friend's <b>${fmtP(CH.pct,0)}</b></span>`:''}<div class="gwhy">${esc(gradeWhy(A))}</div>`;
  // the news, and your calls
  const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You kept holding',out:'You were in cash'};
  $('#newsSec').style.display=calls.length?'':'none';
@@ -1788,7 +1789,7 @@ function results(R,trades,fresh){
  $$('#clip .lrow').forEach(b=>b.addEventListener('click',()=>{SND.tap();openLesson(b.dataset.les)}));
  // share
  track('round',g,{mode:R.mode,day:R.mode==='daily'?R.no:null});
- SH={R,A,g,ttl,text:shareText(R,A,g)};$('#sPrev').textContent=SH.text;$('#shareBtn').onclick=()=>{SND.tap();openShare()};
+ SH={R,A,g,ttl,text:shareText(R,A,g),vs:R.mode==='daily'?R.no+'.'+Math.round((A.you/A.hold-1)*100):null};$('#sPrev').textContent=SH.text;$('#shareBtn').onclick=()=>{SND.tap();openShare()};
  $('#nextTxt').textContent=R.mode==='daily'?'Next daily chart at midnight':'';
  // reveal sequence
  const rv=$$('#results .rv');rv.forEach(e=>e.classList.remove('on'));
@@ -1808,7 +1809,7 @@ function results(R,trades,fresh){
 }
 function shareText(R,A,g){
  const ahead=A.you/A.hold-1,gq=R.guess?(R.guess.ok?'🔍 I named the mystery stock':'🔍 The mystery stock fooled me'):'🔍 Who was it? I won\'t say';
- return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n${gq}\n📈 Me ${fmtP(A.you-1,0)} · Just holding ${fmtP(A.hold-1,0)}\n${ahead>=0?'🏆':'📉'} ${Math.abs(Math.round(ahead*100))}% ${ahead>=0?'ahead of':'behind'} holding · Grade ${g}\nCan you beat it? ${GAME_URL}`;
+ return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n${gq}\n📈 Me ${fmtP(A.you-1,0)} · Just holding ${fmtP(A.hold-1,0)}\n${ahead>=0?'🏆':'📉'} ${Math.abs(Math.round(ahead*100))}% ${ahead>=0?'more':'less'} money than holding · Grade ${g}\n${R.mode==='daily'?'Beat my score':'Can you beat it?'} ${GAME_URL}`;
 }
 
 /* ============ lessons sheet ============ */
@@ -1830,6 +1831,8 @@ const SITE=window.LG_SITE||null;
 const GAME_URL=SITE?(location.origin+location.pathname.replace(/index\.html$/,'')).replace(/\/$/,''):'https://claude.ai/artifact/RbTRd7V1EZ9Zds3tCxwSiX';
 const GAME_SHORT=GAME_URL.replace(/^https?:\/\//,'');
 const refURL=ch=>SITE?GAME_URL+'/?s='+ch:GAME_URL;
+// a challenge link: ?vs=<daily no>.<how far ahead of holding, in %>, so a friend can try to beat your result on the same chart
+const CH=(()=>{try{const v=new URLSearchParams(location.search).get('vs');if(!v)return null;const m=/^(\d{1,5})\.(-?\d{1,6})$/.exec(v);if(!m)return null;return {no:+m[1],pct:+m[2]/100}}catch(e){return null}})();
 let SH=null,SH_DL=null,SH_DLP=null;
 function getDL(){if(SITE){SH_DL={save:siteSave};return Promise.resolve(SH_DL)}if(!SH_DLP){try{SH_DLP=(window.claude&&claude.use)?claude.use('downloads').then(d=>(SH_DL=d||null)).catch(()=>null):Promise.resolve(null)}catch(e){SH_DLP=Promise.resolve(null)}}return SH_DLP}
 
@@ -1882,7 +1885,7 @@ function shareCard(R,A,g,ttl){
 }
 
 function siteSave({filename,data}){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}
-const msgFor=ch=>SH.text.replace(GAME_URL,refURL(ch));
+const msgFor=ch=>SH.text.replace(GAME_URL,refURL(ch)+(SITE&&SH.vs?'&vs='+SH.vs:''));
 function openShare(){
  if(!SH)return;const {R,A,g,ttl,text}=SH;
  track('share_open');
