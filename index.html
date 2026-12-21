@@ -1259,25 +1259,44 @@ function P0low(R){let k=0;for(let j=0;j<R.n;j++)if(R.P[j]<R.P[k])k=j;return {k,r
    Events come from events/events.json (built into the page as LG_EVENTS). Each has a date, a ticker
    ('*' = the whole US market), a full headline, a blind headline for play, a summary and a source. */
 const EVENTS=window.LG_EVENTS||[];
+/* Live company news: the Ticker Times news worker reads each company's own filings for a year and
+   returns headlines in our own words. Fetched per company-year, kept for the visit; the curated
+   events above stay as the base and win when both cover the same days. */
+const NEWS_API='https://tickertimes-news.vjani99.workers.dev';
+const NEWS_DONE=new Map(),NEWS_PEND=new Map();
+const roundYears=R=>{const a=new Date(R.T[R.k0]).getUTCFullYear(),b=new Date(R.T[R.n-1]).getUTCFullYear(),o=[];for(let y=Math.max(a,1996);y<=Math.min(b,2018);y++)o.push(y);return o};
+function fetchNews(R){
+ if(!(typeof SITE!=='undefined'&&SITE)||R.m!=='US'||R.sc.t===R.bench||typeof fetch!=='function')return Promise.resolve(false);
+ const t=R.sc.t;
+ return Promise.all(roundYears(R).map(y=>{const key=t+':'+y;if(NEWS_DONE.has(key))return null;if(NEWS_PEND.has(key))return NEWS_PEND.get(key);
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),25000);
+  const p=fetch(`${NEWS_API}/news?t=${encodeURIComponent(t)}&y=${y}`,ctl?{signal:ctl.signal}:{}).then(r=>r.ok?r.json():null).then(j=>{
+   if(j&&Array.isArray(j.items)&&!j.error)NEWS_DONE.set(key,j.items.filter(e=>e&&e.t===t&&e.d&&e.b&&e.h&&/^https:\/\/www\.sec\.gov\//.test(e.u||'')))}).catch(()=>{}).finally(()=>{clearTimeout(tm);NEWS_PEND.delete(key)});
+  NEWS_PEND.set(key,p);return p})).then(()=>true);
+}
+function remoteFor(R){const t=R.sc.t,out=[];for(const y of roundYears(R))for(const e of (NEWS_DONE.get(t+':'+y)||[]))out.push(e);return out}
 const NEWS_H=63; // trading days we judge a call over (about three months)
 const NEWS_FLAT=.05; // smaller moves than this are "no real effect"
 function newsFor(R){
  const N=R.n-1-R.k0;if(N<40||!EVENTS.length)return [];
  const t0=R.T[R.k0+1],t1=R.T[R.n-4],cand=[];
- for(const e of EVENTS){
+ const local=EVENTS.filter(e=>e.t===R.sc.t).map(e=>Date.parse(e.d+'T00:00:00Z'));
+ const remote=remoteFor(R).filter(e=>{const ms=Date.parse(e.d+'T00:00:00Z');return local.every(l=>Math.abs(l-ms)>4*864e5)});
+ for(const e of EVENTS.concat(remote)){
   if(e.t!==R.sc.t&&!(e.t==='*'&&R.m==='US'))continue;
   const ms=Date.parse(e.d+'T00:00:00Z');if(!(ms>=t0&&ms<=t1))continue;
   let k=R.k0+2;while(k<R.n-1&&R.T[k]<ms)k++;
-  cand.push({e,k,co:e.t!=='*'});
+  cand.push({e,k,co:e.t!=='*',cur:e.type!=='filing'});
  }
  // company news first; market news only fills gaps (two at most), and never the same week as company news
  // market items: the ones that moved this stock most come first
  for(const o of cand)o.mv=Math.abs(R.P[o.k]/R.P[o.k-1]-1);
- cand.sort((a,b)=>(b.co-a.co)||(a.co?a.k-b.k:b.mv-a.mv));
+ // company news: the days the price moved most come first, curated stories get a head start
+ cand.sort((a,b)=>(b.co-a.co)||((b.mv+(b.cur?.04:0))-(a.mv+(a.cur?.04:0))));
  // market-wide headlines pin the year, so they only fill in when a round has under two company headlines
  const nCo=cand.filter(o=>o.co).length,mkMax=R.sc.t===R.bench?3:nCo<2?1:0;
  const gap=Math.max(4,Math.round(N*.06)),keep=[];let mk=0;
- for(const o of cand){if(keep.length>=6)break;if(!o.co&&mk>=mkMax)continue;
+ for(const o of cand){if(keep.length>=8)break;if(!o.co&&mk>=mkMax)continue;
   if(keep.every(x=>Math.abs(x.k-o.k)>=(o.co&&x.co?gap:Math.max(gap,10)))){keep.push(o);if(!o.co)mk++}}
  return keep.sort((a,b)=>a.k-b.k);
 }
@@ -1421,7 +1440,7 @@ function home(){
  $('#dlIssue').textContent='Vol. II · No. '+no;
  $('#dlDate').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  $('#leadNo').textContent='No. '+no;
- const sc=dailyScen(no),R=makeRound(sc,'daily',no);
+ const sc=dailyScen(no),R=makeRound(sc,'daily',no);fetchNews(R); // warm today's news before Play
  $('#leadMkt').textContent=R.M.label;$('#leadMkt').dataset.m=R.m;
  const yrs=(R.T[R.n-1]-R.T[R.k0])/YEAR;
  const rr_=[];for(let k=1;k<R.n;k++)rr_.push(Math.log(R.P[k]/R.P[k-1]));const m=rr_.reduce((a,b)=>a+b,0)/rr_.length,vol=Math.sqrt(rr_.reduce((a,b)=>a+(b-m)**2,0)/(rr_.length-1)*252);
@@ -1464,6 +1483,8 @@ function startRound(R){
  G={R,vals:new Float64Array(R.n).fill(R.V0),inM:new Uint8Array(R.n),trades:[],pos:false,started:false,done:false,cur:R.k0,lastK:R.k0,fees:0,
    y:null,flags:{},noteAt:0,noteQ:null,peak:R.P[R.k0],dip:0,rate:(R.n-1-R.k0)/PLAY_SECONDS,entryK:-1,plSign:0,real:false,ni:0,slowT:0};
  R.news=newsFor(R);fieldOf(R);$('#guess').classList.remove('on');
+ fetchNews(R).then(ok=>{if(!ok||!G||G.R!==R||G.done)return;const shown=R.news.slice(0,G.ni);
+  const fresh=newsFor(R).filter(o=>o.k>G.lastK+1&&shown.every(x=>Math.abs(x.k-o.k)>=4));R.news=shown.concat(fresh).sort((a,b)=>a.k-b.k);G.ni=R.news.filter(o=>o.k<=G.lastK).length});
  clearTimeout(noteT);{const ne=$('#note');ne.classList.remove('on','news','bad','good');$('#noteK').textContent='';$('#noteT').textContent=''}
  const A0=analyse(R,[]);G.best5=new Map(A0.best.slice(0,5).map(o=>[o.k,o.r]));G.worst5=new Map(A0.worst.slice(0,5).map(o=>[o.k,o.r]));
  $('#pKicker').textContent=(R.mode==='daily'?'Daily · No. '+R.no:'Practice · Round '+R.no)+' · '+R.M.short;
@@ -2023,7 +2044,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)certStop();
 syncSound();buildTape();
 const fontsReady=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
 fontsReady.then(()=>{home();if(!ST.seenHow)setTimeout(()=>openSheet('#howV'),350)});
-window.__LG={newsFor,newsCalls,guessOptions,rivalsBeat,grade,titleFor,shareText,rankAt,fieldOf,EVENTS,CAL,G:()=>G,ST:()=>ST,SCEN,ORDER,MK,SER,analyse,makeRound,startRound,results,setPos,finish,pickLesson,lessonWhy,randomScenario,dailyScen,LESSONS,stepGame:dt=>stepGame(dt),render:()=>render(),CT,flipBy,certReset};
+window.__LG={fetchNews,remoteFor,NEWS_DONE,newsFor,newsCalls,guessOptions,rivalsBeat,grade,titleFor,shareText,rankAt,fieldOf,EVENTS,CAL,G:()=>G,ST:()=>ST,SCEN,ORDER,MK,SER,analyse,makeRound,startRound,results,setPos,finish,pickLesson,lessonWhy,randomScenario,dailyScen,LESSONS,stepGame:dt=>stepGame(dt),render:()=>render(),CT,flipBy,certReset};
 })();
 
 </script>
