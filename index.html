@@ -1122,6 +1122,20 @@ function titleFor(A){
  if(A.inPct<.35)return 'Mattress stuffer';
  return 'Shaken out';
 }
+/* How you rank against 500 coin-flip traders on the same chart: each one flips between stock and cash
+   at random moments (2 to 20 trades), paying the same 0.2% a trade. Seeded by the chart, so everyone
+   who plays this chart is ranked against the same 500. */
+function rivalsBeat(R,A){
+ const {n,k0,P}=R,N=n-1-k0;let seed=(R.ia*7919+R.n*104729+String(R.sc.t).length*31)>>>0;
+ const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+ let beat=0;const M=500,you=A.you;
+ for(let i=0;i<M;i++){
+  const trades=2+Math.floor(rnd()*19),p=trades/N;let pos=rnd()<.5,v=pos?1-FEE:1;
+  for(let k=k0+1;k<n;k++){if(pos)v*=P[k]/P[k-1];if(rnd()<p){pos=!pos;v*=1-FEE}}
+  if(you>v)beat++;
+ }
+ return beat/M;
+}
 
 /* ============ lessons for this round ============ */
 function pickLesson(R,A){
@@ -1735,7 +1749,8 @@ function results(R,trades,fresh){
  else if(feeV>=Math.abs(diff*V0)*.5){H='Fees did a lot of the damage';dek=`${A.nTr} trades at 0.2% each cost ${mo(feeV)}. Every in-and-out has to earn more than its cost just to break even.`}
  else{H=`You trailed holding by ${mo(-V0*diff)}`;dek=`You were in the market ${Math.round(A.inPct*100)}% of the time. Your days in cash missed more gains than they dodged losses.`}
  $('#wfH').textContent=H;$('#wfDek').textContent=dek;
- $('#gLine').innerHTML=`<b>Grade ${g}</b> · ${esc(gradeWhy(A))}`;
+ A.rivals=rivalsBeat(R,A);
+ $('#gLine').innerHTML=`<b>Grade ${g}</b> · ${esc(gradeWhy(A))}<br>You finished ahead of <b>${Math.round(A.rivals*100)}%</b> of 500 coin-flip traders on this chart.`;
  // the news, and your calls
  const calls=newsCalls(R,A),ACT={sold:'You sold',bought:'You bought',held:'You held',out:'You stayed out'};
  $('#newsSec').style.display=calls.length?'':'none';
@@ -1791,8 +1806,9 @@ function results(R,trades,fresh){
 }
 function shareText(R,A,g){
  const segs=A.segs.map(b=>b?'🟩':'⬜').join('');
+ const rv=A.rivals!=null?`🎲 Beat ${Math.round(A.rivals*100)}% of coin-flip traders\n`:'';
  const gq=R.guess?(R.guess.ok?'🔍 Named the company\n':'🔍 Missed the company\n'):'';
- return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n📈 Me ${fmtP(A.you-1,0)} · Hold ${fmtP(A.hold-1,0)} · ${R.benchName} ${fmtP(A.spy-1,0)}\n${segs}\n${gq}Grade ${g} · ${A.nTr} ${plural(A.nTr,'trade')} · in ${Math.round(A.inPct*100)}% of the time\nCan you beat just holding on? ${GAME_URL}`;
+ return `Ticker Times ${R.mode==='daily'?'No. '+R.no:'(practice)'} · ${R.M.short}\n📈 Me ${fmtP(A.you-1,0)} · Hold ${fmtP(A.hold-1,0)} · ${R.benchName} ${fmtP(A.spy-1,0)}\n${segs}\n${rv}${gq}Grade ${g} · ${A.nTr} ${plural(A.nTr,'trade')} · in ${Math.round(A.inPct*100)}% of the time\nCan you beat just holding on? ${GAME_URL}`;
 }
 
 /* ============ lessons sheet ============ */
@@ -1938,7 +1954,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)certStop();
 syncSound();buildTape();
 const fontsReady=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
 fontsReady.then(()=>{home();if(!ST.seenHow)setTimeout(()=>openSheet('#howV'),350)});
-window.__LG={newsFor,newsCalls,guessOptions,EVENTS,CAL,G:()=>G,ST:()=>ST,SCEN,ORDER,MK,SER,analyse,makeRound,startRound,results,setPos,finish,pickLesson,lessonWhy,randomScenario,dailyScen,LESSONS,stepGame:dt=>stepGame(dt),render:()=>render(),CT,flipBy,certReset};
+window.__LG={newsFor,newsCalls,guessOptions,rivalsBeat,EVENTS,CAL,G:()=>G,ST:()=>ST,SCEN,ORDER,MK,SER,analyse,makeRound,startRound,results,setPos,finish,pickLesson,lessonWhy,randomScenario,dailyScen,LESSONS,stepGame:dt=>stepGame(dt),render:()=>render(),CT,flipBy,certReset};
 })();
 
 </script>
