@@ -814,7 +814,11 @@ const MK={
 const TBILL={1990:7.50,1991:5.38,1992:3.43,1993:3.00,1994:4.25,1995:5.49,1996:5.01,1997:5.06,1998:4.78,1999:4.64,2000:5.82,2001:3.40,2002:1.61,2003:1.01,2004:1.37,2005:3.15,2006:4.73,2007:4.36,2008:1.37,2009:0.15,2010:0.14,2011:0.05,2012:0.09,2013:0.06,2014:0.03,2015:0.05,2016:0.32,2017:0.93,2018:1.94,2019:2.06,2020:0.35,2021:0.05,2022:2.02,2023:5.07,2024:4.97,2025:4.07};
 const cashRate=(m,t)=>{if(m!=='US')return 0;const y=new Date(t).getUTCFullYear();return (TBILL[y]!=null?TBILL[y]:TBILL[2025])/100};
 // industries, for decoys in "Who was it?": the other three names come from the same kind of business
-const SECT={AAPL:'tech',GOOG:'tech',FB:'tech',AMD:'tech',BABA:'tech',AMZN:'shop',WMT:'shop',SHLD:'shop',BBY:'shop',UAA:'shop',SBUX:'shop',BAC:'bank',JPM:'bank',MA:'bank',XOM:'energy',RRC:'energy',GE:'industry',GM:'industry',T:'telecom',PFE:'pharma',SPY:'index'};
+const SECT={AAPL:'tech',GOOG:'tech',FB:'tech',AMD:'tech',BABA:'tech',AMZN:'shop',WMT:'shop',SHLD:'shop',BBY:'shop',UAA:'shop',SBUX:'shop',BAC:'bank',JPM:'bank',MA:'bank',XOM:'energy',RRC:'energy',GE:'industry',GM:'industry',T:'telecom',PFE:'pharma',SPY:'index',
+ TCS:'in_it',INFY:'in_it',WIPRO:'in_it',HDFCBANK:'in_bank',ICICIBANK:'in_bank',SBIN:'in_bank',KOTAKBANK:'in_bank',YESBANK:'in_bank',BAJFINANCE:'in_bank',
+ ITC:'in_cons',HINDUNILVR:'in_cons',TITAN:'in_cons',ASIANPAINT:'in_cons',PAGEIND:'in_cons',DMART:'in_cons',TRENT:'in_cons',MARUTI:'in_auto',TMPV:'in_auto',
+ RELIANCE:'in_energy',ADANIPOWER:'in_energy',SUZLON:'in_energy',ADANIENT:'in_energy',BHARTIARTL:'in_tel',RCOM:'in_tel',IDEA:'in_tel',
+ LT:'in_infra',DLF:'in_infra',UNITECH:'in_infra',HAL:'in_infra',TATASTEEL:'in_infra',ETERNAL:'in_new',PAYTM:'in_new',NYKAA:'in_new',IRCTC:'in_new',SUNPHARMA:'in_pharma',NIFTY:'in_index'};
 // well-known US companies used only as decoy names: [name, first year listed, last year listed]
 const DECOYS={
  tech:[['Microsoft',1986],['Intel',1971],['Cisco',1990],['Oracle',1986],['IBM',1915],['eBay',1998],['Yahoo',1996,2016],['Dell',1988,2012],['Nvidia',1999],['Netflix',2002],['Qualcomm',1991],['Motorola',1950,2010],['Hewlett-Packard',1957]],
@@ -824,8 +828,19 @@ const DECOYS={
  industry:[['Ford',1956],['Boeing',1962],['Caterpillar',1950],['3M',1950],['Honeywell',1950],['General Electric',1950],['General Motors',1950]],
  telecom:[['Verizon',2000],['Sprint',1950,2019],['Comcast',1972]],
  pharma:[['Merck',1950],['Johnson & Johnson',1950],['Eli Lilly',1950],['Bristol-Myers Squibb',1989],['Abbott Laboratories',1950],['Amgen',1983]],
- index:[['The Nasdaq 100',1985],['General Electric',1950],['Exxon Mobil',1950],['Microsoft',1986]]};
-const NEAR={tech:['shop','telecom'],shop:['tech'],bank:['industry'],energy:['industry'],industry:['energy','bank'],telecom:['tech'],pharma:['industry'],index:['industry']};
+ index:[['The Nasdaq 100',1985],['General Electric',1950],['Exxon Mobil',1950],['Microsoft',1986]],
+ // Indian companies, names only, with the year they first listed
+ in_it:[['HCL Technologies',2000],['Tech Mahindra',2006],['Mphasis',1995],['Mindtree',2007],['Satyam Computer',1992,2012],['Infosys',1993],['Wipro',1995],['Tata Consultancy Services',2004]],
+ in_bank:[['Axis Bank',1998],['IndusInd Bank',1998],['Bank of Baroda',1996],['Punjab National Bank',2002],['Canara Bank',2002],['IDFC First Bank',2015],['State Bank of India',1995],['HDFC Bank',1995],['ICICI Bank',1998],['Kotak Mahindra Bank',1995]],
+ in_cons:[['Nestle India',1995],['Dabur',1995],['Britannia',1995],['Marico',1996],['Godrej Consumer',2001],['Bata India',1995],['Colgate-Palmolive India',1995],['Hindustan Unilever',1995],['ITC',1995],['Titan',1995]],
+ in_auto:[['Mahindra & Mahindra',1995],['Bajaj Auto',2008],['Hero MotoCorp',1995],['Eicher Motors',1995],['Ashok Leyland',1995],['TVS Motor',1995],['Maruti Suzuki',2003]],
+ in_energy:[['ONGC',1995],['NTPC',2004],['Tata Power',1995],['Power Grid',2007],['Indian Oil',1995],['BPCL',1995],['Reliance Industries',1995],['Adani Power',2009]],
+ in_tel:[['MTNL',1995],['Tata Communications',1995],['Bharti Airtel',2002],['Vodafone Idea',2007],['Reliance Communications',2006,2019]],
+ in_infra:[['BHEL',1995],['JSW Steel',1995],['SAIL',1995],['Hindalco',1995],['Godrej Properties',2010],['Oberoi Realty',2010],['Bharat Electronics',1995],['GMR Infrastructure',2006],['Jaiprakash Associates',1995]],
+ in_new:[['PB Fintech (Policybazaar)',2021],['Delhivery',2022],['Swiggy',2024],['CarTrade',2021],['Nazara Technologies',2021],['Easy Trip Planners',2021],['IRFC',2021],['Zomato',2021],['Nykaa',2021],['Paytm',2021]],
+ in_pharma:[["Dr. Reddy's",1995],['Cipla',1995],['Lupin',1995],['Aurobindo Pharma',1995],["Divi's Labs",2003],['Sun Pharma',1995]],
+ in_index:[['The Sensex',1995],['The Nifty Bank',2000],['Reliance Industries',1995],['HDFC Bank',1995]]};
+const NEAR={in_it:['in_tel'],in_bank:['in_infra'],in_cons:['in_auto'],in_auto:['in_cons','in_infra'],in_energy:['in_infra'],in_tel:['in_it'],in_infra:['in_energy'],in_new:['in_cons','in_it'],in_pharma:['in_cons'],in_index:['in_bank'],tech:['shop','telecom'],shop:['tech'],bank:['industry'],energy:['industry'],industry:['energy','bank'],telecom:['tech'],pharma:['industry'],index:['industry']};
 const px=(t,i)=>{const s=SER[t];return s.p[i-s.i0]};
 const endOf=t=>SER[t].i0+SER[t].p.length-1;
 const lastIdx=t=>Math.min(endOf(t),endOf(MK[SER[t].m].bench));
@@ -1264,14 +1279,15 @@ const EVENTS=window.LG_EVENTS||[];
    events above stay as the base and win when both cover the same days. */
 const NEWS_API='https://tickertimes-news.vjani99.workers.dev';
 const NEWS_DONE=new Map(),NEWS_PEND=new Map();
-const roundYears=R=>{const a=new Date(R.T[R.k0]).getUTCFullYear(),b=new Date(R.T[R.n-1]).getUTCFullYear(),o=[];for(let y=Math.max(a,1996);y<=Math.min(b,2018);y++)o.push(y);return o};
+const NEWS_IN=new Set(['INFY','WIPRO','HDFCBANK','ICICIBANK','TMPV']); // Indian companies with US filings
+const roundYears=R=>{const a=new Date(R.T[R.k0]).getUTCFullYear(),b=new Date(R.T[R.n-1]).getUTCFullYear(),o=[];for(let y=Math.max(a,1996);y<=Math.min(b,R.m==='IN'?2026:2018);y++)o.push(y);return o};
 function fetchNews(R){
- if(!(typeof SITE!=='undefined'&&SITE)||R.m!=='US'||R.sc.t===R.bench||typeof fetch!=='function')return Promise.resolve(false);
+ if(typeof fetch!=='function'||R.sc.t===R.bench||!(R.m==='US'?(typeof SITE!=='undefined'&&SITE):true))return Promise.resolve(false); // US news needs the public site; Indian rounds read Wikipedia and US filings
  const t=R.sc.t;
  return Promise.all(roundYears(R).map(y=>{const key=t+':'+y;if(NEWS_DONE.has(key))return null;if(NEWS_PEND.has(key))return NEWS_PEND.get(key);
   const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),25000);
   const p=fetch(`${NEWS_API}/news?t=${encodeURIComponent(t)}&y=${y}`,ctl?{signal:ctl.signal}:{}).then(r=>r.ok?r.json():null).then(j=>{
-   if(j&&Array.isArray(j.items)&&!j.error)NEWS_DONE.set(key,j.items.filter(e=>e&&e.t===t&&e.d&&e.b&&e.h&&/^https:\/\/www\.sec\.gov\//.test(e.u||'')))}).catch(()=>{}).finally(()=>{clearTimeout(tm);NEWS_PEND.delete(key)});
+   if(j&&Array.isArray(j.items)&&!j.error)NEWS_DONE.set(key,j.items.filter(e=>e&&e.t===t&&e.d&&e.b&&e.h&&/^https:\/\/(www\.sec\.gov|en\.wikipedia\.org)\//.test(e.u||'')))}).catch(()=>{}).finally(()=>{clearTimeout(tm);NEWS_PEND.delete(key)});
   NEWS_PEND.set(key,p);return p})).then(()=>true);
 }
 function remoteFor(R){const t=R.sc.t,out=[];for(const y of roundYears(R))for(const e of (NEWS_DONE.get(t+':'+y)||[]))out.push(e);return out}
