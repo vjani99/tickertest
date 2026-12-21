@@ -1177,7 +1177,7 @@ function lessonWhy(id,R,A){
   case 'drawdown':return `${R.name} fell ${pAbs(A.mdd)} from its high during this stretch. Climbing back from there took ${fmtP(1/(1+A.mdd)-1,0)}.`;
   case 'recovery':{if(A.recK<0)return `${R.name} fell ${pAbs(A.mdd)} from its high and never got back there before this stretch ended.`;const y=(R.T[A.recK]-R.T[A.ddTr])/YEAR;return `The fall took ${yrsTxt((R.T[A.ddTr]-R.T[A.ddPk])/YEAR)}. Getting back to the old high took ${yrsTxt(y)}.`}
   case 'volatility':return `This stock swung about ${Math.round(A.vol*100)}% a year, against ${Math.round(A.svol*100)}% for the ${B} over the same years.`;
-  case 'voldrag':return `Its average day worked out to about ${fmtP(A.amean,0)} a year, but it actually grew ${fmtP(A.cagr,0)} a year. The swings ate the difference.`;
+  case 'voldrag':return `Its average day worked out to about ${fmtP(A.amean,0)} a year, but it actually returned ${fmtP(A.cagr,0)} a year. The swings ate the difference.`;
   case 'patience':return `It rose on ${Math.round(A.posDay*100)}% of days${A.posYear!=null?`, but over any 12 months it was up ${Math.round(A.posYear*100)}% of the time`:''}. You were in for ${Math.round(A.inPct*100)}% of days.`;
   case 'compounding':{const g=A.cagr;return `${fmtP(A.hold-1,0)} over ${yrsTxt(A.yrs)} works out to about ${fmtP(g)} a year, compounded.${g>0.01?` At that rate money doubles every ${(72/(g*100)).toFixed(1)} years.`:''}`}
   case 'behaviour':return A.panic?`You sold ${A.panic} ${plural(A.panic,'time')} after a fall of 25% or more, and each time the stock was at least 10% higher three months later.`:`This stock fell ${pAbs(A.mdd)} at one point. On a chart that's a dip; living through it is much harder.`;
@@ -1190,13 +1190,13 @@ function lessonWhy(id,R,A){
   case 'survivorship':return `${R.name} ended this stretch ${fmtP(A.hold-1,0)}. Companies like this drop out of the indexes and out of memory, which is why the market's history looks rosier than any single stock's.`;
   case 'sector':return `${R.name} returned ${fmtP(A.hold-1,0)} while the ${B} returned ${fmtP(A.spy-1,0)}. When an industry turns, its companies tend to fall together.`;
   case 'beta':return `This stock's beta was about ${A.beta.toFixed(1)}: on a day the ${B} moved 1%, it tended to move ${A.beta.toFixed(1)}%.`;
-  case 'riskreturn':return `It grew ${fmtP(A.cagr,0)} a year with ${Math.round(A.vol*100)}% swings. The ${B} grew ${fmtP(A.spyCagr,0)} a year with ${Math.round(A.svol*100)}% swings.`;
+  case 'riskreturn':return `It returned ${fmtP(A.cagr,0)} a year with ${Math.round(A.vol*100)}% swings. The ${B} returned ${fmtP(A.spyCagr,0)} a year with ${Math.round(A.svol*100)}% swings.`;
   case 'clusters':return `${A.clusters} of the 10 best days came within two weeks of one of the 10 worst days.`;
   case 'costs':return `Your ${A.nTr} trades cost ${mo(A.fees)} in total, about ${(100*(1-Math.pow(1-FEE,A.nTr))).toFixed(1)}% of your money.`;
   case 'taxes':return `You sold ${A.sells} times. In real life, each sale at a profit could have triggered a tax bill.`;
   case 'cash':{const loss=1-Math.pow(1+M.infl,-A.yrs);return `You sat in cash ${Math.round((1-A.inPct)*100)}% of the time. At ${Math.round(M.infl*100)}% inflation, cash held for these ${yrsTxt(A.yrs)} would have lost about ${Math.round(loss*100)}% of its buying power.`}
   case 'dca':return `Drip-feeding ${mo(V0)} in monthly slices over this stretch would have ended at ${mo(A.dca)}, against ${mo(V0*A.hold)} for investing it all on day one.`;
-  case 'value':return `${R.name} grew ${fmtP(A.cagr,0)} a year over these ${yrsTxt(A.yrs)}, against ${fmtP(A.spyCagr,0)} for the ${B}.`;
+  case 'value':return `${R.name} returned ${fmtP(A.cagr,0)} a year over these ${yrsTxt(A.yrs)}, against ${fmtP(A.spyCagr,0)} for the ${B}.`;
   case 'ipo':{const lo=P0low(R);return R.sc.ipo?`From its first day of trading, the stock was down as much as ${pAbs(lo.r)} by ${fmtMonT(R.T[lo.k])}, and finished this stretch ${fmtP(R.P[R.n-1]/R.P[0]-1,0)}.`:`From the start of this stretch it was down as much as ${pAbs(lo.r)} by ${fmtMonT(R.T[lo.k])}, and finished ${fmtP(R.P[R.n-1]/R.P[0]-1,0)}.`}
   default:return `You ${A.you>=A.hold?'beat':'trailed'} just holding by ${fmtPts(A.you-A.hold)} points, and ${A.you>=A.spy?'beat':'trailed'} the ${B} by ${fmtPts(A.you-A.spy)} points.`;
  }
@@ -1504,7 +1504,9 @@ function finish(){
 
 /* Who was it? Name the company before the reveal: four choices, one right */
 function guessOptions(R){
- const pool=Object.keys(SER).filter(t=>SER[t].m===R.m&&t!==R.sc.t&&t!==R.bench&&NAMES[t]);
+ // decoys that were trading over the same years, so the choice can't be made from listing dates alone
+ const all=Object.keys(SER).filter(t=>SER[t].m===R.m&&t!==R.sc.t&&t!==R.bench&&NAMES[t]);
+ let pool=all.filter(t=>SER[t].i0<=R.ia&&lastIdx(t)>=R.ib);if(pool.length<3)pool=all;
  const pick=[];const bag=pool.sort(()=>Math.random()-.5);for(const t of bag){if(pick.length>=3)break;pick.push(NAMES[t])}
  return [R.name,...pick].sort(()=>Math.random()-.5);
 }
